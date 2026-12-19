@@ -1,20 +1,15 @@
 import type { Metadata } from "next";
 import { EventDetailClient } from "@/components/event-detail-client";
-import { events, getEvent } from "@/lib/data";
+import { getAppData } from "@/lib/db";
 
 type EventPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return events
-    .filter((event) => event.status === "live")
-    .map((event) => ({ slug: event.slug }));
-}
-
 export async function generateMetadata({ params }: EventPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const event = getEvent(slug);
+  const { events } = await getAppData();
+  const event = events.find((item) => item.slug === slug) ?? null;
 
   if (!event) {
     return { title: "Event tidak ditemukan — lockitin.id" };

@@ -1,23 +1,18 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CheckoutRouteClient } from "@/components/checkout-route-client";
-import { events, getEvent } from "@/lib/data";
+import { getAppData } from "@/lib/db";
 
 type CheckoutPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return events
-    .filter((event) => event.status === "live")
-    .map((event) => ({ slug: event.slug }));
-}
-
 export async function generateMetadata({
   params,
 }: CheckoutPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const event = getEvent(slug);
+  const { events } = await getAppData();
+  const event = events.find((item) => item.slug === slug) ?? null;
 
   return {
     title: event

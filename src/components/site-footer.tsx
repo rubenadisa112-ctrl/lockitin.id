@@ -15,7 +15,7 @@ const footerLinks = [
   {
     title: "Untuk organizer",
     links: [
-      { label: "Buat event", href: "/organizer/new" },
+      { label: "Jadi organizer", href: "/organizer/daftar" },
       { label: "Dashboard organizer", href: "/organizer" },
       { label: "Paket & booster", href: "/organizer#paket" },
       { label: "Status KYC", href: "/organizer#kyc" },
@@ -25,8 +25,8 @@ const footerLinks = [
     title: "Platform",
     links: [
       { label: "Cara kerja", href: "/#how-it-works" },
-      { label: "Check-in tiket", href: "/check-in" },
-      { label: "Admin review", href: "/admin" },
+      { label: "Tiket saya", href: "/tiket" },
+      { label: "Check-in organizer", href: "/check-in" },
       { label: "Tanya jawab", href: "/#faq" },
     ],
   },
@@ -34,7 +34,7 @@ const footerLinks = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line bg-paper">
+    <footer className="border-t border-line bg-nav">
       <div className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8">
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
           <div className="max-w-sm">
@@ -44,7 +44,7 @@ export function SiteFooter() {
               minatmu, amankan kursi, lalu datang bawa rasa penasaran.
             </p>
             <div className="mt-6 flex items-center gap-3 text-sm font-semibold text-ink">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-mist text-forest">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-subtle text-accent">
                 <MapPin className="h-4 w-4" />
               </span>
               Denpasar · Renon · Sanur · Canggu · Ubud
@@ -54,14 +54,14 @@ export function SiteFooter() {
                 href="https://instagram.com"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-mist"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-subtle"
                 aria-label="Instagram lockitin.id"
               >
                 <AtSign className="h-4 w-4" />
               </a>
               <a
                 href="mailto:halo@lockitin.id"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-mist"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-subtle"
                 aria-label="Email lockitin.id"
               >
                 <Mail className="h-4 w-4" />

@@ -20,8 +20,12 @@ import { HeroSearch } from "@/components/hero-search";
 import { HomeBanner } from "@/components/home-banner";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { events, featuredEvents } from "@/lib/data";
-import { formatEventDate, formatIDR, getRemaining } from "@/lib/utils";
+import { getAppData } from "@/lib/db";
+import {
+  formatEventDate,
+  formatIDR,
+  getRemaining,
+} from "@/lib/utils";
 
 type HomeProps = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -37,7 +41,11 @@ export default async function Home({ searchParams }: HomeProps) {
   const area = firstParam(params.area) ?? "Semua area";
   const category = firstParam(params.category) ?? "Semua";
 
-  const heroEvent = featuredEvents[0];
+  const { events } = await getAppData();
+  const featuredEvents = events.filter(
+    (event) => event.status === "live" && event.featured,
+  );
+  const heroEvent = featuredEvents[0] ?? events.find((event) => event.status === "live");
   const remaining = getRemaining(heroEvent);
 
   return (
@@ -48,10 +56,10 @@ export default async function Home({ searchParams }: HomeProps) {
           <div className="dot-grid absolute inset-x-0 bottom-0 h-56 opacity-50 [mask-image:linear-gradient(to_top,black,transparent)]" />
           <div className="relative mx-auto grid max-w-[1240px] items-center gap-14 px-5 pb-16 pt-12 sm:px-8 lg:grid-cols-[1.04fr_0.96fr] lg:pb-20 lg:pt-16">
             <div className="animate-rise-in">
-              <div className="inline-flex items-center gap-2 rounded-full border border-line bg-paper/85 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.13em] text-forest shadow-sm backdrop-blur">
+              <div className="inline-flex items-center gap-2 rounded-full border border-line bg-paper/85 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.13em] text-accent shadow-sm backdrop-blur">
                 <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-coral opacity-60" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-coral" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
                 </span>
                 Bali · 20–35 kursi per event
               </div>
@@ -59,11 +67,11 @@ export default async function Home({ searchParams }: HomeProps) {
               <h1 className="mt-6 max-w-[660px] font-display text-[58px] leading-[0.9] tracking-[-0.035em] text-ink sm:text-[76px] lg:text-[88px]">
                 Ketemu orang baru.
                 <br />
-                <span className="relative inline-block italic text-forest">
+                <span className="relative inline-block italic text-accent">
                   Tanpa drama.
                   <svg
                     viewBox="0 0 380 18"
-                    className="absolute -bottom-2 left-0 h-3 w-full text-coral"
+                    className="absolute -bottom-2 left-0 h-3 w-full text-accent"
                     fill="none"
                     aria-hidden="true"
                   >
@@ -89,25 +97,25 @@ export default async function Home({ searchParams }: HomeProps) {
                 <span className="font-semibold text-ink/70">Lagi dicari:</span>
                 <Link
                   href="/?category=Wellness#discover"
-                  className="rounded-full bg-paper px-2.5 py-1 font-semibold text-forest transition-colors hover:bg-sage"
+                  className="rounded-full bg-paper px-2.5 py-1 font-semibold text-accent transition-colors hover:bg-secondary"
                 >
                   yoga pagi
                 </Link>
                 <Link
                   href="/?category=Live+cooking#discover"
-                  className="rounded-full bg-paper px-2.5 py-1 font-semibold text-forest transition-colors hover:bg-sage"
+                  className="rounded-full bg-paper px-2.5 py-1 font-semibold text-accent transition-colors hover:bg-secondary"
                 >
                   live cooking
                 </Link>
                 <Link
                   href="/?category=Seni+%26+Budaya#discover"
-                  className="rounded-full bg-paper px-2.5 py-1 font-semibold text-forest transition-colors hover:bg-sage"
+                  className="rounded-full bg-paper px-2.5 py-1 font-semibold text-accent transition-colors hover:bg-secondary"
                 >
                   clay date
                 </Link>
                 <Link
                   href="/?category=Musik#discover"
-                  className="rounded-full bg-paper px-2.5 py-1 font-semibold text-forest transition-colors hover:bg-sage"
+                  className="rounded-full bg-paper px-2.5 py-1 font-semibold text-accent transition-colors hover:bg-secondary"
                 >
                   vinyl night
                 </Link>
@@ -116,27 +124,27 @@ export default async function Home({ searchParams }: HomeProps) {
               <div className="mt-9 flex flex-wrap items-center gap-4">
                 <div className="flex -space-x-2">
                   {[
-                    { initials: "AR", color: "#1d4d3b" },
-                    { initials: "DW", color: "#ef6a4b" },
-                    { initials: "NP", color: "#f3c75c" },
-                    { initials: "KS", color: "#12382a" },
+                    { initials: "AR", color: "#A45D45" },
+                    { initials: "DW", color: "#8C4F3A" },
+                    { initials: "NP", color: "#7F3F2E" },
+                    { initials: "KS", color: "#3D302B" },
                   ].map((person) => (
                     <span
                       key={person.initials}
-                      className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-cream text-[10px] font-extrabold text-paper"
+                      className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-cream text-[10px] font-extrabold text-on-inverse"
                       style={{ backgroundColor: person.color }}
                     >
                       {person.initials}
                     </span>
                   ))}
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-cream bg-ink text-[10px] font-extrabold text-paper">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-cream bg-inverse text-[10px] font-extrabold text-on-inverse">
                     +1k
                   </span>
                 </div>
                 <div>
                   <p className="text-xs font-bold text-ink">1.200+ orang Bali udah lockitin</p>
                   <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted">
-                    <BadgeCheck className="h-3.5 w-3.5 text-forest" />
+                    <BadgeCheck className="h-3.5 w-3.5 text-accent" />
                     Host terverifikasi, kursi real-time
                   </p>
                 </div>
@@ -144,30 +152,27 @@ export default async function Home({ searchParams }: HomeProps) {
             </div>
 
             <div className="relative mx-auto w-full max-w-[520px] animate-rise-in lg:max-w-none">
-              <div className="absolute -left-8 top-10 hidden h-24 w-24 rounded-full bg-sun/70 blur-2xl sm:block" />
-              <div className="absolute -right-6 bottom-16 hidden h-32 w-32 rounded-full bg-coral/45 blur-3xl sm:block" />
-
-              <div className="relative ml-auto w-[88%] rotate-[2.5deg] rounded-[32px] border border-line bg-paper p-3 shadow-[0_36px_80px_-42px_rgba(24,37,31,0.55)] sm:w-[84%]">
+              <div className="relative ml-auto w-[88%] rotate-[2.5deg] rounded-[32px] border border-line bg-paper p-3 shadow-[0_30px_70px_-40px_rgba(61,48,43,0.5)] sm:w-[84%]">
                 <div className="relative aspect-[4/5] overflow-hidden rounded-[24px]">
                   <Image
                     src={heroEvent.image}
                     alt={heroEvent.imageAlt}
                     fill
-                    priority
+                    preload
                     sizes="(max-width: 1024px) 80vw, 430px"
                     className="object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/5 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-inverse/85 via-inverse/10 to-transparent" />
                   <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
                     <span className="rounded-full bg-paper/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-ink backdrop-blur">
                       {heroEvent.badge}
                     </span>
-                    <span className="rounded-full bg-coral px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-paper">
+                    <span className="rounded-full bg-primary px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-on-primary">
                       {heroEvent.category}
                     </span>
                   </div>
-                  <div className="absolute inset-x-4 bottom-4 text-paper">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-paper/75">
+                  <div className="absolute inset-x-4 bottom-4 text-on-inverse">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-on-inverse/75">
                       {heroEvent.area} · {formatEventDate(heroEvent.date)}
                     </p>
                     <h2 className="mt-1.5 font-display text-[34px] leading-[0.95]">
@@ -175,7 +180,7 @@ export default async function Home({ searchParams }: HomeProps) {
                     </h2>
                     <div className="mt-4 flex items-center justify-between gap-3">
                       <div>
-                        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-paper/65">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-on-inverse/65">
                           Mulai dari
                         </p>
                         <p className="text-lg font-extrabold">{formatIDR(heroEvent.price)}</p>
@@ -192,27 +197,27 @@ export default async function Home({ searchParams }: HomeProps) {
                 </div>
               </div>
 
-              <div className="animate-float-soft absolute -left-1 bottom-20 w-[210px] rounded-2xl border border-line bg-paper p-3.5 shadow-[0_20px_45px_-25px_rgba(24,37,31,0.45)] sm:-left-5">
+              <div className="animate-float-soft absolute -left-1 bottom-20 w-[210px] rounded-2xl border border-line bg-paper p-3.5 shadow-[0_20px_45px_-25px_rgba(61,48,43,0.4)] sm:-left-5">
                 <div className="flex items-center justify-between">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-coral-soft text-coral">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary-soft text-accent">
                     <LockKeyhole className="h-4 w-4" />
                   </span>
-                  <span className="rounded-full bg-mist px-2 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-forest">
+                  <span className="rounded-full bg-subtle px-2 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-accent">
                     Live lock
                   </span>
                 </div>
                 <p className="mt-2.5 text-xs font-bold text-ink">Kursi terkunci 04:58</p>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-mist">
-                  <div className="h-full w-[72%] rounded-full bg-coral" />
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-subtle">
+                  <div className="h-full w-[72%] rounded-full bg-primary" />
                 </div>
                 <p className="mt-2 text-[10px] leading-4 text-muted">
                   Sisa {remaining} dari {heroEvent.capacity} kursi
                 </p>
               </div>
 
-              <div className="absolute -right-1 top-8 hidden w-[190px] rounded-2xl border border-line bg-paper p-3.5 shadow-[0_20px_45px_-25px_rgba(24,37,31,0.45)] sm:block">
+              <div className="absolute -right-1 top-8 hidden w-[190px] rounded-2xl border border-line bg-paper p-3.5 shadow-[0_20px_45px_-25px_rgba(61,48,43,0.4)] sm:block">
                 <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-sage text-forest">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-secondary text-accent">
                     <ShieldCheck className="h-4 w-4" />
                   </span>
                   <div>
@@ -262,18 +267,18 @@ export default async function Home({ searchParams }: HomeProps) {
           />
         </section>
 
-        <section id="how-it-works" className="scroll-mt-20 bg-forest text-paper">
+        <section id="how-it-works" className="scroll-mt-20 bg-inverse text-on-inverse">
           <div className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 sm:py-20">
             <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-sun">
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-on-inverse-accent">
                   Cara kerja
                 </p>
                 <h2 className="mt-3 max-w-[440px] font-display text-[44px] leading-[0.95] tracking-[-0.02em] sm:text-[56px]">
                   Dari scroll ke ketemu, cuma tiga langkah.
                 </h2>
               </div>
-              <p className="max-w-[520px] text-[15px] leading-7 text-paper/70 lg:justify-self-end">
+              <p className="max-w-[520px] text-[15px] leading-7 text-on-inverse/70 lg:justify-self-end">
                 Kami menghilangkan bagian paling melelahkan dari mencari komunitas: DM yang
                 tidak dibalas, transfer manual, dan kursi yang ternyata sudah penuh.
               </p>
@@ -304,26 +309,26 @@ export default async function Home({ searchParams }: HomeProps) {
                 return (
                   <div
                     key={step.number}
-                    className="rounded-[26px] border border-paper/12 bg-paper/[0.06] p-6 transition-colors hover:bg-paper/[0.09]"
+                    className="rounded-[26px] border border-on-inverse/15 bg-on-inverse/[0.06] p-6 transition-colors hover:bg-on-inverse/[0.1]"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-display text-[38px] leading-none text-paper/40">
+                      <span className="font-display text-[38px] leading-none text-on-inverse/40">
                         {step.number}
                       </span>
-                      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-paper/10 text-sun">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-on-inverse/10 text-on-inverse-accent">
                         <Icon className="h-5 w-5" />
                       </span>
                     </div>
-                    <h3 className="mt-8 text-xl font-extrabold tracking-[-0.02em] text-paper">
+                    <h3 className="mt-8 text-xl font-extrabold tracking-[-0.02em] text-on-inverse">
                       {step.title}
                     </h3>
-                    <p className="mt-2.5 text-sm leading-6 text-paper/65">{step.body}</p>
+                    <p className="mt-2.5 text-sm leading-6 text-on-inverse/65">{step.body}</p>
                   </div>
                 );
               })}
             </div>
 
-            <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-[24px] bg-sun px-5 py-5 text-ink sm:flex-row sm:items-center sm:px-7">
+            <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-[24px] bg-primary-soft px-5 py-5 text-ink sm:flex-row sm:items-center sm:px-7">
               <div className="flex items-start gap-3">
                 <WalletCards className="mt-0.5 h-5 w-5 shrink-0" />
                 <p className="text-sm font-bold leading-6">
@@ -345,7 +350,7 @@ export default async function Home({ searchParams }: HomeProps) {
         <section className="border-b border-line bg-paper">
           <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[0.95fr_1.05fr]">
             <div className="relative order-2 lg:order-1">
-              <div className="relative aspect-[5/4] overflow-hidden rounded-[30px] border border-line shadow-[0_28px_70px_-45px_rgba(24,37,31,0.55)]">
+              <div className="relative aspect-[5/4] overflow-hidden rounded-[30px] border border-line shadow-[0_26px_65px_-42px_rgba(61,48,43,0.5)]">
                 <Image
                   src={events[1].image}
                   alt={events[1].imageAlt}
@@ -353,7 +358,7 @@ export default async function Home({ searchParams }: HomeProps) {
                   sizes="(max-width: 1024px) 100vw, 520px"
                   className="object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-inverse/70 via-transparent to-transparent" />
                 <div className="absolute bottom-4 left-4 right-4 rounded-2xl bg-paper/95 p-4 backdrop-blur">
                   <div className="flex items-center justify-between gap-3">
                     <div>
@@ -362,7 +367,7 @@ export default async function Home({ searchParams }: HomeProps) {
                       </p>
                       <p className="mt-1 text-xl font-extrabold text-ink">Rp 1.750.000</p>
                     </div>
-                    <span className="rounded-full bg-sage px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-forest">
+                    <span className="rounded-full bg-secondary px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-accent">
                       50% milestone
                     </span>
                   </div>
@@ -373,14 +378,14 @@ export default async function Home({ searchParams }: HomeProps) {
                   Check-in rate
                 </p>
                 <div className="mt-1.5 flex items-end gap-2">
-                  <span className="font-display text-[38px] leading-none text-forest">92%</span>
-                  <span className="mb-1 text-[10px] font-bold text-forest">+12%</span>
+                  <span className="font-display text-[38px] leading-none text-accent">92%</span>
+                  <span className="mb-1 text-[10px] font-bold text-accent">+12%</span>
                 </div>
               </div>
             </div>
 
             <div className="order-1 lg:order-2">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-coral">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
                 Untuk organizer
               </p>
               <h2 className="mt-3 max-w-[540px] font-display text-[44px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[56px]">
@@ -417,8 +422,8 @@ export default async function Home({ searchParams }: HomeProps) {
                 ].map((item) => {
                   const Icon = item.icon;
                   return (
-                    <div key={item.title} className="rounded-2xl border border-line bg-cream/50 p-4">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sage text-forest">
+                    <div key={item.title} className="rounded-2xl border border-line bg-subtle p-4">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary text-accent">
                         <Icon className="h-4 w-4" />
                       </span>
                       <h3 className="mt-3 text-sm font-extrabold text-ink">{item.title}</h3>
@@ -431,14 +436,14 @@ export default async function Home({ searchParams }: HomeProps) {
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
                   href="/organizer/new"
-                  className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-5 text-sm font-bold text-paper transition-all hover:-translate-y-0.5 hover:bg-forest"
+                  className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-on-primary transition-all hover:-translate-y-0.5 hover:bg-primary-hover"
                 >
                   Jadi organizer
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
                 <Link
                   href="/organizer"
-                  className="inline-flex h-12 items-center gap-2 rounded-full border border-line bg-paper px-5 text-sm font-bold text-ink transition-colors hover:bg-mist"
+                  className="inline-flex h-12 items-center gap-2 rounded-full border border-line bg-paper px-5 text-sm font-bold text-ink transition-colors hover:bg-subtle"
                 >
                   Lihat dashboard demo
                   <ChevronRight className="h-4 w-4" />
@@ -451,7 +456,7 @@ export default async function Home({ searchParams }: HomeProps) {
         <section id="faq" className="scroll-mt-20 mx-auto max-w-[1240px] px-5 py-16 sm:px-8 sm:py-20">
           <div className="grid gap-10 lg:grid-cols-[0.75fr_1.25fr]">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-coral">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
                 Tanya jawab
               </p>
               <h2 className="mt-3 max-w-[380px] font-display text-[44px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[52px]">
@@ -459,7 +464,7 @@ export default async function Home({ searchParams }: HomeProps) {
               </h2>
               <p className="mt-4 max-w-[360px] text-sm leading-6 text-muted">
                 Masih ada pertanyaan lain? Kirim ke{" "}
-                <a href="mailto:halo@lockitin.id" className="font-bold text-forest underline">
+                <a href="mailto:halo@lockitin.id" className="font-bold text-accent underline">
                   halo@lockitin.id
                 </a>
                 .
@@ -492,7 +497,7 @@ export default async function Home({ searchParams }: HomeProps) {
                 <details key={item.q} className="group py-5">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-extrabold text-ink">
                     {item.q}
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-mist text-forest transition-transform group-open:rotate-45">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-subtle text-accent transition-transform group-open:rotate-45">
                       +
                     </span>
                   </summary>

@@ -30,12 +30,27 @@ export type Host = {
   instagram: string;
 };
 
+export type Role = "user" | "organizer" | "admin";
+
 export type Organizer = {
   id: string;
   name: string;
   handle: string;
   plan: PlanName;
   kycStatus: KycStatus;
+  highlightCredits?: number;
+  bannerCredits?: number;
+  ownerUserId?: string | null;
+};
+
+export type OrganizerApplication = {
+  id: string;
+  userId: string;
+  communityName: string;
+  handle: string;
+  instagram: string;
+  status: "pending" | "approved" | "rejected";
+  createdAt: string;
 };
 
 export type EventItem = {
@@ -105,4 +120,23 @@ export type DemoUser = {
   name: string;
   email: string;
   interests: Interest[];
+};
+
+export type AuthUser = DemoUser & {
+  id: string;
+  role: Role;
+  organizerId: string | null;
+};
+
+export type TicketRecord = {
+  id: string;
+  userId: string;
+  eventId: string;
+  orderId: string;
+  ticketCode: string;
+  attendeeName: string;
+  attendeeEmail: string;
+  attendeePhone: string;
+  checkedInAt: string | null;
+  createdAt: string;
 };

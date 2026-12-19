@@ -1,25 +1,121 @@
 @import "tailwindcss";
 
-@theme {
-  --color-cream: #f7f4ec;
-  --color-paper: #fffdf8;
-  --color-ink: #18251f;
-  --color-forest: #1d4d3b;
-  --color-forest-deep: #12382a;
-  --color-coral: #ef6a4b;
-  --color-coral-soft: #f9d8ce;
-  --color-sun: #f3c75c;
-  --color-sage: #dfe8dc;
-  --color-mist: #edf2ea;
-  --color-line: #e4ded2;
-  --color-muted: #6c756f;
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-cream: var(--page);
+  --color-paper: var(--card);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-line: var(--border);
+  --color-nav: var(--nav);
+  --color-inverse: var(--inverse);
+  --color-on-inverse: var(--on-inverse);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-strong: var(--primary-strong);
+  --color-accent: var(--accent);
+  --color-on-inverse-accent: var(--on-inverse-accent);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-subtle: var(--surface-subtle);
+  --color-active-nav: var(--active-nav);
+  --color-field: var(--field);
+  --color-field-border: var(--field-border);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-text: var(--success-text);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-text: var(--warning-text);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-text: var(--danger-text);
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-instrument), Georgia, "Times New Roman", serif;
 }
 
 :root {
-  --background: #f7f4ec;
-  --foreground: #18251f;
+  color-scheme: light;
+  --page: #f7f2ea;
+  --card: #ffffff;
+  --nav: #ffffff;
+  --text: #3d302b;
+  --text-muted: #75655c;
+  --border: #e5d1bc;
+  --inverse: #3d302b;
+  --on-inverse: #f7f2ea;
+  --primary: #a45d45;
+  --primary-hover: #8c4f3a;
+  --on-primary: #ffffff;
+  --primary-soft: #f0dfd2;
+  --primary-strong: #7f3f2e;
+  --accent: #7f3f2e;
+  --on-inverse-accent: #e5d1bc;
+  --secondary: #e5d1bc;
+  --secondary-hover: #d8c5b4;
+  --surface-subtle: #fbf7f1;
+  --active-nav: #f0dfd2;
+  --field: #ffffff;
+  --field-border: #d8c5b4;
+  --success: #4caf7a;
+  --success-soft: #e3f3ea;
+  --success-text: #27684a;
+  --warning: #f4a261;
+  --warning-soft: #fbebdd;
+  --warning-text: #7a4314;
+  --danger: #d66b6b;
+  --danger-hover: #b95555;
+  --danger-soft: #f8e4e4;
+  --danger-text: #963838;
+  --dot: rgba(61, 48, 43, 0.13);
+  --selection-bg: #f0dfd2;
+  --selection-text: #3d302b;
+  --noise-one: rgba(201, 137, 107, 0.1);
+  --noise-two: rgba(229, 209, 188, 0.22);
+}
+
+.dark {
+  color-scheme: dark;
+  --page: #211b18;
+  --card: #332923;
+  --nav: #29211d;
+  --text: #f7f2ea;
+  --text-muted: #c4b1a3;
+  --border: #514037;
+  --inverse: #29211d;
+  --on-inverse: #f7f2ea;
+  --primary: #c9896b;
+  --primary-hover: #d99a7b;
+  --on-primary: #211b18;
+  --primary-soft: #49372f;
+  --primary-strong: #f7f2ea;
+  --accent: #d99a7b;
+  --on-inverse-accent: #e8b69c;
+  --secondary: #49372f;
+  --secondary-hover: #5a4439;
+  --surface-subtle: #2a211c;
+  --active-nav: #49372f;
+  --field: #332923;
+  --field-border: #665044;
+  --success: #4caf7a;
+  --success-soft: #243a2e;
+  --success-text: #7fd3a5;
+  --warning: #f4a261;
+  --warning-soft: #3e2d20;
+  --warning-text: #f6c28b;
+  --danger: #d66b6b;
+  --danger-hover: #c55a5a;
+  --danger-soft: #3e2626;
+  --danger-text: #f2a1a1;
+  --dot: rgba(247, 242, 234, 0.1);
+  --selection-bg: #49372f;
+  --selection-text: #f7f2ea;
+  --noise-one: rgba(201, 137, 107, 0.08);
+  --noise-two: rgba(229, 209, 188, 0.06);
 }
 
 html {
@@ -27,13 +123,13 @@ html {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--page);
+  color: var(--text);
 }
 
 ::selection {
-  background: #f3c75c;
-  color: #18251f;
+  background: var(--selection-bg);
+  color: var(--selection-text);
 }
 
 button,
@@ -54,15 +150,14 @@ select {
 }
 
 .dot-grid {
-  background-image: radial-gradient(rgba(24, 37, 31, 0.13) 1px, transparent 1px);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 
 .paper-noise {
   background-image:
-    radial-gradient(circle at 20% 20%, rgba(243, 199, 92, 0.18), transparent 26%),
-    radial-gradient(circle at 80% 10%, rgba(239, 106, 75, 0.12), transparent 24%),
-    radial-gradient(circle at 60% 85%, rgba(29, 77, 59, 0.1), transparent 28%);
+    radial-gradient(circle at 20% 20%, var(--noise-one), transparent 26%),
+    radial-gradient(circle at 80% 10%, var(--noise-two), transparent 24%);
 }
 
 @keyframes float-soft {

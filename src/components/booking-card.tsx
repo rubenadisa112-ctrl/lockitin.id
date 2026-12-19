@@ -28,7 +28,7 @@ export function BookingCard({ event }: { event: EventItem }) {
   const soldOut = remaining === 0;
 
   return (
-    <aside className="rounded-[28px] border border-line bg-paper p-5 shadow-[0_24px_60px_-40px_rgba(24,37,31,0.45)] sm:p-6">
+    <aside className="rounded-[28px] border border-line bg-paper p-5 shadow-[0_24px_60px_-40px_rgba(61,48,43,0.4)] sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-muted">
@@ -44,7 +44,7 @@ export function BookingCard({ event }: { event: EventItem }) {
         <span
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold",
-            remaining <= 5 ? "bg-coral-soft text-[#8f3823]" : "bg-mist text-forest",
+            remaining <= 5 ? "bg-warning-soft text-warning-text" : "bg-subtle text-accent",
           )}
         >
           <Users className="h-3.5 w-3.5" />
@@ -59,15 +59,15 @@ export function BookingCard({ event }: { event: EventItem }) {
           </span>
           <span>{soldPercent}%</span>
         </div>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-mist">
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-subtle">
           <div
-            className="h-full rounded-full bg-forest transition-[width] duration-700"
+            className="h-full rounded-full bg-primary transition-[width] duration-700"
             style={{ width: `${soldPercent}%` }}
           />
         </div>
       </div>
 
-      <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-line bg-cream/60 p-3">
+      <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-line bg-subtle p-3">
         <div>
           <p className="text-xs font-bold text-ink">Jumlah peserta</p>
           <p className="mt-0.5 text-[11px] text-muted">
@@ -79,7 +79,7 @@ export function BookingCard({ event }: { event: EventItem }) {
             type="button"
             onClick={() => setQuantity((value) => Math.max(1, value - 1))}
             disabled={quantity <= 1}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-paper text-ink transition-colors hover:bg-mist disabled:cursor-not-allowed disabled:opacity-35"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-paper text-ink transition-colors hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-35"
             aria-label="Kurangi jumlah peserta"
           >
             <Minus className="h-4 w-4" />
@@ -91,7 +91,7 @@ export function BookingCard({ event }: { event: EventItem }) {
             type="button"
             onClick={() => setQuantity((value) => Math.min(maxQuantity, value + 1))}
             disabled={quantity >= maxQuantity || soldOut}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-paper text-ink transition-colors hover:bg-mist disabled:cursor-not-allowed disabled:opacity-35"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-paper text-ink transition-colors hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-35"
             aria-label="Tambah jumlah peserta"
           >
             <Plus className="h-4 w-4" />
@@ -108,7 +108,7 @@ export function BookingCard({ event }: { event: EventItem }) {
         </div>
         <div className="flex items-center justify-between gap-3 text-muted">
           <span>Biaya tambahan pembeli</span>
-          <span className="font-semibold text-forest">Rp 0</span>
+          <span className="font-semibold text-accent">Rp 0</span>
         </div>
         <div className="border-t border-dashed border-line pt-3">
           <div className="flex items-center justify-between gap-3">
@@ -120,8 +120,8 @@ export function BookingCard({ event }: { event: EventItem }) {
         </div>
       </div>
 
-      <div className="mt-4 rounded-2xl bg-mist p-3.5">
-        <p className="flex items-start gap-2 text-[11px] leading-5 text-forest">
+      <div className="mt-4 rounded-2xl bg-subtle p-3.5">
+        <p className="flex items-start gap-2 text-[11px] leading-5 text-accent">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
           {isFree
             ? "Event gratis tetap memakai reservasi kursi. Setelah data peserta diisi, reservasi langsung terkonfirmasi."
@@ -140,7 +140,7 @@ export function BookingCard({ event }: { event: EventItem }) {
       ) : user ? (
         <Link
           href={`/checkout/${event.slug}?qty=${quantity}`}
-          className="mt-5 inline-flex h-13 w-full items-center justify-center gap-2 rounded-2xl bg-ink px-5 text-sm font-bold text-paper shadow-[0_5px_0_#12382a] transition-all hover:-translate-y-0.5 hover:bg-forest active:translate-y-0 active:shadow-none"
+          className="mt-5 inline-flex h-13 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-sm font-bold text-on-primary shadow-sm transition-all hover:-translate-y-0.5 hover:bg-primary-hover active:translate-y-0"
         >
           <LockKeyhole className="h-4 w-4" />
           Amankan Kursi
@@ -152,7 +152,7 @@ export function BookingCard({ event }: { event: EventItem }) {
           onClick={() =>
             openAuth("login", `/checkout/${event.slug}?qty=${quantity}`)
           }
-          className="mt-5 inline-flex h-13 w-full items-center justify-center gap-2 rounded-2xl bg-ink px-5 text-sm font-bold text-paper shadow-[0_5px_0_#12382a] transition-all hover:-translate-y-0.5 hover:bg-forest active:translate-y-0 active:shadow-none"
+          className="mt-5 inline-flex h-13 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-sm font-bold text-on-primary shadow-sm transition-all hover:-translate-y-0.5 hover:bg-primary-hover active:translate-y-0"
         >
           <LogIn className="h-4 w-4" />
           Masuk untuk Amankan Kursi
@@ -161,7 +161,7 @@ export function BookingCard({ event }: { event: EventItem }) {
       )}
 
       <div className="mt-4 flex items-center justify-center gap-1.5 text-[11px] font-medium text-muted">
-        <Timer className="h-3.5 w-3.5 text-coral" />
+        <Timer className="h-3.5 w-3.5 text-accent" />
         {user
           ? "Kursi dikunci 5 menit saat checkout"
           : "Masuk dulu, lalu kursi dikunci 5 menit saat checkout"}
@@ -169,7 +169,7 @@ export function BookingCard({ event }: { event: EventItem }) {
 
       <div className="mt-5 flex items-center gap-3 border-t border-line pt-4">
         <span
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-paper"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-on-inverse"
           style={{ backgroundColor: event.host.color }}
         >
           {event.host.initials}

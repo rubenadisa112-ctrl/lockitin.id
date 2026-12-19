@@ -47,7 +47,7 @@ type CheckoutClientProps = {
 
 type TicketData = {
   orderId: string;
-  ticketCode: string;
+  tickets: Array<{ id: string; ticketCode: string }>;
 };
 
 export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
@@ -183,43 +183,48 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
     setError("");
 
     try {
-      if (lockId) {
-        const response = await fetch("/api/seat-locks/confirm", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ lockId }),
-        });
-        const data = (await response.json().catch(() => null)) as
-          | { orderId?: string; ticketCode?: string; error?: string }
-          | null;
-
-        if (!response.ok) {
-          setError(data?.error ?? "Pembayaran gagal dikonfirmasi.");
-          if (response.status === 409) setPhase("expired");
-          return;
-        }
-
-        setTicket({
-          orderId: data?.orderId ?? orderRef,
-          ticketCode:
-            data?.ticketCode ?? `TKT-${Date.now().toString(36).toUpperCase()}`,
-        });
-      } else {
-        setTicket({
-          orderId: orderRef,
-          ticketCode: `TKT-${Date.now().toString(36).toUpperCase()}`,
-        });
+      if (!lockId) {
+        setError("Kursi belum terkunci atau sudah dilepas. Silakan amankan kursi ulang.");
+        return;
       }
 
-      setPhase("success");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch {
+      const response = await fetch("/api/seat-locks/confirm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lockId,
+          attendeeName: form.name.trim(),
+          attendeeEmail: form.email.trim(),
+          attendeePhone: form.whatsapp.trim(),
+        }),
+      });
+      const data = (await response.json().catch(() => null)) as
+        | {
+            orderId?: string;
+            tickets?: Array<{ id: string; ticketCode: string }>;
+            error?: string;
+          }
+        | null;
+
+      if (!response.ok) {
+        setError(data?.error ?? "Pembayaran gagal dikonfirmasi.");
+        if (response.status === 409) setPhase("expired");
+        return;
+      }
+
+      if (!data?.orderId || !data.tickets?.length) {
+        setError("E-tiket belum terbentuk. Muat ulang halaman lalu coba lagi.");
+        return;
+      }
+
       setTicket({
-        orderId: orderRef,
-        ticketCode: `TKT-${Date.now().toString(36).toUpperCase()}`,
+        orderId: data.orderId,
+        tickets: data.tickets,
       });
       setPhase("success");
       window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch {
+      setError("Tidak dapat terhubung ke server. Status pembayaran belum berubah.");
     } finally {
       setIsConfirming(false);
     }
@@ -264,10 +269,10 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
         <SiteHeader />
         <main className="flex flex-1 items-center justify-center px-5 py-20">
           <div className="max-w-[480px] text-center">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-mist text-forest">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-subtle text-accent">
               <LogIn className="h-6 w-6" />
             </span>
-            <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.16em] text-coral">
+            <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
               Satu langkah lagi
             </p>
             <h1 className="mt-2 font-display text-[46px] leading-[0.94] tracking-[-0.03em] text-ink sm:text-[54px]">
@@ -282,7 +287,7 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
               onClick={() =>
                 openAuth("login", `/checkout/${event.slug}?qty=${quantity}`)
               }
-              className="mt-7 inline-flex h-12 items-center gap-2 rounded-full bg-ink px-5 text-sm font-bold text-paper transition-all hover:-translate-y-0.5 hover:bg-forest"
+              className="mt-7 inline-flex h-12 items-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-on-primary transition-all hover:-translate-y-0.5 hover:bg-primary-hover"
             >
               <LogIn className="h-4 w-4" />
               Masuk untuk lanjut checkout
@@ -320,10 +325,10 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
                   className={cn(
                     "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold",
                     step.state === "done"
-                      ? "bg-forest text-paper"
+                      ? "bg-primary text-on-primary"
                       : step.state === "active"
-                        ? "bg-coral text-paper"
-                        : "bg-mist text-muted",
+                        ? "bg-primary text-on-primary"
+                        : "bg-subtle text-muted",
                   )}
                 >
                   {step.state === "done" ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : index + 1}
@@ -359,14 +364,14 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
                     <section className="rounded-[28px] border border-line bg-paper p-5 sm:p-7">
                       <div className="flex items-start justify-between gap-4">
                         <div>
-                          <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-coral">
+                          <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-accent">
                             Langkah 2 dari 3
                           </p>
                           <h1 className="mt-2 font-display text-[38px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[46px]">
                             Data peserta
                           </h1>
                         </div>
-                        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sage text-forest">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-secondary text-accent">
                           <Ticket className="h-5 w-5" />
                         </span>
                       </div>
@@ -381,7 +386,7 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
                             value={form.name}
                             onChange={(event_) => updateForm("name", event_.target.value)}
                             placeholder="Contoh: Ayu Lestari"
-                            className="mt-2 h-12 w-full rounded-2xl border border-line bg-cream/60 px-4 text-sm font-medium text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-forest focus:bg-paper"
+                            className="mt-2 h-12 w-full rounded-2xl border border-field-border bg-field px-4 text-sm font-medium text-ink outline-none transition-colors placeholder:text-muted focus:border-primary"
                           />
                         </label>
                         <label className="block">
@@ -393,7 +398,7 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
                             value={form.email}
                             onChange={(event_) => updateForm("email", event_.target.value)}
                             placeholder="nama@email.com"
-                            className="mt-2 h-12 w-full rounded-2xl border border-line bg-cream/60 px-4 text-sm font-medium text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-forest focus:bg-paper"
+                            className="mt-2 h-12 w-full rounded-2xl border border-field-border bg-field px-4 text-sm font-medium text-ink outline-none transition-colors placeholder:text-muted focus:border-primary"
                           />
                         </label>
                         <label className="block">
@@ -405,18 +410,18 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
                             value={form.whatsapp}
                             onChange={(event_) => updateForm("whatsapp", event_.target.value)}
                             placeholder="08xxxxxxxxxx"
-                            className="mt-2 h-12 w-full rounded-2xl border border-line bg-cream/60 px-4 text-sm font-medium text-ink outline-none transition-colors placeholder:text-muted/70 focus:border-forest focus:bg-paper"
+                            className="mt-2 h-12 w-full rounded-2xl border border-field-border bg-field px-4 text-sm font-medium text-ink outline-none transition-colors placeholder:text-muted focus:border-primary"
                           />
                         </label>
                       </div>
 
                       <p className="mt-3 flex items-start gap-2 text-[11px] leading-5 text-muted">
-                        <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest" />
+                        <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
                         E-tiket dan pengingat acara dikirim ke email dan WhatsApp yang kamu isi.
                       </p>
 
                       {error ? (
-                        <p className="mt-4 rounded-xl bg-coral-soft px-3.5 py-2.5 text-xs font-semibold text-[#8f3823]">
+                        <p className="mt-4 rounded-xl bg-danger-soft px-3.5 py-2.5 text-xs font-semibold text-danger-text">
                           {error}
                         </p>
                       ) : null}
@@ -434,7 +439,7 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
                               : "Pembayaran diproses otomatis setelah QRIS discan."}
                           </p>
                         </div>
-                        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-mist text-forest">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-subtle text-accent">
                           {isFree ? (
                             <Ticket className="h-5 w-5" />
                           ) : (
@@ -444,8 +449,8 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
                       </div>
 
                       {isFree ? (
-                        <div className="mt-5 flex items-center gap-3 rounded-2xl border-2 border-forest bg-sage/40 p-4">
-                          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-paper text-forest">
+                        <div className="mt-5 flex items-center gap-3 rounded-2xl border-2 border-primary bg-secondary/40 p-4">
+                          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-paper text-accent">
                             <Ticket className="h-5 w-5" />
                           </span>
                           <div className="min-w-0 flex-1">
@@ -456,13 +461,13 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
                               E-tiket terbit segera, tanpa QRIS dan tanpa biaya layanan.
                             </p>
                           </div>
-                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-forest text-paper">
+                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-on-primary">
                             <Check className="h-3.5 w-3.5" strokeWidth={3} />
                           </span>
                         </div>
                       ) : (
-                        <div className="mt-5 flex items-center gap-3 rounded-2xl border-2 border-forest bg-sage/40 p-4">
-                          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-paper text-forest">
+                        <div className="mt-5 flex items-center gap-3 rounded-2xl border-2 border-primary bg-secondary/40 p-4">
+                          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-paper text-accent">
                             <Smartphone className="h-5 w-5" />
                           </span>
                           <div className="min-w-0 flex-1">
@@ -473,7 +478,7 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
                               GoPay, OVO, DANA, ShopeePay, mobile banking
                             </p>
                           </div>
-                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-forest text-paper">
+                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-on-primary">
                             <Check className="h-3.5 w-3.5" strokeWidth={3} />
                           </span>
                         </div>
@@ -482,7 +487,7 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
                       <button
                         type="submit"
                         disabled={isConfirming}
-                        className="mt-6 inline-flex h-13 w-full items-center justify-center gap-2 rounded-2xl bg-ink px-5 text-sm font-bold text-paper shadow-[0_5px_0_#12382a] transition-all hover:-translate-y-0.5 hover:bg-forest active:translate-y-0 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                        className="mt-6 inline-flex h-13 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-sm font-bold text-on-primary shadow-sm transition-all hover:-translate-y-0.5 hover:bg-primary-hover active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
                       >
                         {isConfirming ? (
                           <>
@@ -509,7 +514,7 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
                   <section className="rounded-[28px] border border-line bg-paper p-5 sm:p-7">
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-coral">
+                        <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-accent">
                           Langkah 2 dari 3
                         </p>
                         <h1 className="mt-2 font-display text-[38px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[46px]">
@@ -521,21 +526,21 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
                             : "Gunakan aplikasi e-wallet atau mobile banking apa pun yang mendukung QRIS."}
                         </p>
                       </div>
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sage text-forest">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-secondary text-accent">
                         <QrCode className="h-5 w-5" />
                       </span>
                     </div>
 
                     <div className="mt-7 grid gap-6 sm:grid-cols-[220px_minmax(0,1fr)] sm:items-center">
-                      <div className="mx-auto rounded-[26px] border border-line bg-white p-4 shadow-[0_18px_45px_-30px_rgba(24,37,31,0.45)]">
+                      <div className="mx-auto rounded-[26px] border border-line bg-white p-4 shadow-[0_18px_45px_-30px_rgba(61,48,43,0.4)]">
                         <QRCodeSVG
                           value={qrisValue}
                           size={188}
                           bgColor="#ffffff"
-                          fgColor="#18251f"
+                          fgColor="#3d302b"
                           level="M"
                         />
-                        <p className="mt-3 text-center text-[10px] font-bold uppercase tracking-[0.13em] text-muted">
+                        <p className="mt-3 text-center text-[10px] font-bold uppercase tracking-[0.13em] text-[#75655c]">
                           {isFree ? "QR reservasi demo" : "QRIS demo"}
                         </p>
                       </div>
@@ -551,15 +556,15 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
                           Ref {orderRef} · {quantity} peserta
                         </p>
 
-                        <div className="mt-5 flex items-center gap-2 rounded-2xl bg-mist px-4 py-3">
-                          <Timer className="h-4 w-4 text-coral" />
+                        <div className="mt-5 flex items-center gap-2 rounded-2xl bg-subtle px-4 py-3">
+                          <Timer className="h-4 w-4 text-accent" />
                           <span className="text-xs font-bold text-ink">
                             Selesaikan dalam {formatCountdown(secondsLeft)}
                           </span>
                         </div>
 
                         {error ? (
-                          <p className="mt-4 rounded-xl bg-coral-soft px-3.5 py-2.5 text-xs font-semibold text-[#8f3823]">
+                          <p className="mt-4 rounded-xl bg-danger-soft px-3.5 py-2.5 text-xs font-semibold text-danger-text">
                             {error}
                           </p>
                         ) : null}
@@ -568,7 +573,7 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
                           type="button"
                           onClick={handleSimulatePayment}
                           disabled={isConfirming}
-                          className="mt-5 inline-flex h-13 w-full items-center justify-center gap-2 rounded-2xl bg-ink px-5 text-sm font-bold text-paper shadow-[0_5px_0_#12382a] transition-all hover:-translate-y-0.5 hover:bg-forest active:translate-y-0 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                          className="mt-5 inline-flex h-13 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-sm font-bold text-on-primary shadow-sm transition-all hover:-translate-y-0.5 hover:bg-primary-hover active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
                         >
                           {isConfirming ? (
                             <>
@@ -587,7 +592,7 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
                           type="button"
                           onClick={() => setPhase("form")}
                           disabled={isConfirming}
-                          className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl border border-line text-sm font-bold text-ink transition-colors hover:bg-mist disabled:opacity-50"
+                          className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl border border-line text-sm font-bold text-ink transition-colors hover:bg-subtle disabled:opacity-50"
                         >
                           <ArrowLeft className="h-4 w-4" />
                           Ubah data peserta
@@ -595,7 +600,7 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
                       </div>
                     </div>
 
-                    <div className="mt-7 rounded-2xl bg-cream/70 p-4 text-xs leading-5 text-muted">
+                    <div className="mt-7 rounded-2xl bg-subtle p-4 text-xs leading-5 text-muted">
                       <span className="font-bold text-ink">Mode prototipe:</span> QR di atas bukan
                       tagihan asli. Tombol simulasi memakai webhook pembayaran tiruan untuk
                       mengubah status lock menjadi e-tiket. Di produksi, langkah ini diganti
@@ -605,7 +610,7 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
                 )}
 
                 <div className="mt-4 flex items-center gap-3 rounded-2xl border border-line bg-paper/70 px-4 py-3 text-[11px] leading-5 text-muted">
-                  <LockKeyhole className="h-4 w-4 shrink-0 text-forest" />
+                  <LockKeyhole className="h-4 w-4 shrink-0 text-accent" />
                   Kursi kamu terkunci selama {formatCountdown(secondsLeft)}. Kalau waktu habis,
                   kursi dilepas otomatis dan tidak ada tagihan.
                 </div>
@@ -646,7 +651,7 @@ function OrderSummary({
   remainingSeats: number;
 }) {
   return (
-    <div className="rounded-[28px] border border-line bg-paper p-5 shadow-[0_22px_55px_-40px_rgba(24,37,31,0.45)]">
+    <div className="rounded-[28px] border border-line bg-paper p-5 shadow-[0_22px_55px_-40px_rgba(61,48,43,0.4)]">
       <div className="flex items-center justify-between">
         <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-muted">
           Ringkasan pesanan
@@ -654,7 +659,7 @@ function OrderSummary({
         <span
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold",
-            secondsLeft <= 60 ? "bg-coral-soft text-[#8f3823]" : "bg-mist text-forest",
+            secondsLeft <= 60 ? "bg-danger-soft text-danger-text" : "bg-subtle text-accent",
           )}
         >
           <Timer className="h-3 w-3" />
@@ -663,11 +668,11 @@ function OrderSummary({
       </div>
 
       <div className="mt-4 flex gap-3">
-        <div className="relative h-[78px] w-[92px] shrink-0 overflow-hidden rounded-2xl bg-mist">
+        <div className="relative h-[78px] w-[92px] shrink-0 overflow-hidden rounded-2xl bg-subtle">
           <Image src={event.image} alt={event.imageAlt} fill sizes="92px" className="object-cover" />
         </div>
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-coral">
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-accent">
             {event.category} · {event.area}
           </p>
           <h2 className="mt-1 line-clamp-2 text-[15px] font-extrabold leading-5 tracking-[-0.01em] text-ink">
@@ -677,21 +682,21 @@ function OrderSummary({
         </div>
       </div>
 
-      <div className="mt-4 space-y-2 rounded-2xl bg-cream/70 p-3.5 text-xs">
+      <div className="mt-4 space-y-2 rounded-2xl bg-subtle p-3.5 text-xs">
         <p className="flex items-start gap-2 text-muted">
-          <CalendarDays className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest" />
+          <CalendarDays className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
           <span className="font-semibold text-ink">
             {formatEventDate(event.date)} · {formatEventTime(event.date, event.endTime)}
           </span>
         </p>
         <p className="flex items-start gap-2 text-muted">
-          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-coral" />
+          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
           <span className="font-semibold text-ink">
             {event.venue}, {event.area}
           </span>
         </p>
         <p className="flex items-start gap-2 text-muted">
-          <Users className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest" />
+          <Users className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
           <span className="font-semibold text-ink">
             {quantity} peserta · sisa {remainingSeats} kursi setelah lock ini
           </span>
@@ -713,7 +718,7 @@ function OrderSummary({
         </div>
       </div>
 
-      <div className="mt-4 flex items-start gap-2 rounded-2xl bg-sage/60 p-3.5 text-[11px] leading-5 text-forest">
+      <div className="mt-4 flex items-start gap-2 rounded-2xl bg-secondary/60 p-3.5 text-[11px] leading-5 text-accent">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
         {event.price === 0
           ? "Event gratis. Tidak ada pembayaran maupun biaya layanan."
@@ -736,15 +741,18 @@ function SuccessView({
   ticket: TicketData;
   buyerName: string;
 }) {
-  const ticketUrl = `https://lockitin.id/t/${ticket.ticketCode}?order=${ticket.orderId}`;
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "") ?? "https://lockitin.id";
+  const ticketUrl = (ticketCode: string) =>
+    `${siteUrl}/t/${ticketCode}?order=${ticket.orderId}`;
 
   return (
     <div className="mx-auto mt-8 max-w-[760px]">
       <div className="text-center">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-forest text-paper shadow-[0_0_0_8px_rgba(29,77,59,0.12)]">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary text-on-primary shadow-[0_0_0_8px_rgba(201,137,107,0.16)]">
           <CheckCircle2 className="h-7 w-7" />
         </span>
-        <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.16em] text-coral">
+        <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
           {event.price === 0 ? "Reservasi terkonfirmasi" : "Pembayaran terkonfirmasi"}
         </p>
         <h1 className="mt-2 font-display text-[44px] leading-[0.94] tracking-[-0.03em] text-ink sm:text-[58px]">
@@ -756,14 +764,14 @@ function SuccessView({
         </p>
       </div>
 
-      <div className="relative mt-8 overflow-hidden rounded-[30px] border border-line bg-paper shadow-[0_30px_70px_-45px_rgba(24,37,31,0.55)]">
+      <div className="relative mt-8 overflow-hidden rounded-[30px] border border-line bg-paper shadow-[0_28px_68px_-44px_rgba(61,48,43,0.5)]">
         <div className="grid md:grid-cols-[minmax(0,1fr)_230px]">
           <div className="p-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-forest px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-paper">
+              <span className="rounded-full bg-primary px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-on-primary">
                 E-tiket aktif
               </span>
-              <span className="rounded-full bg-mist px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-forest">
+              <span className="rounded-full bg-subtle px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-accent">
                 {quantity} peserta
               </span>
             </div>
@@ -777,7 +785,7 @@ function SuccessView({
 
             <div className="mt-5 space-y-2.5 text-sm">
               <p className="flex items-start gap-2.5 text-ink/80">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-coral" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                 <span>
                   <span className="font-bold text-ink">{event.venue}</span>
                   <br />
@@ -785,13 +793,13 @@ function SuccessView({
                 </span>
               </p>
               <p className="flex items-start gap-2.5 text-ink/80">
-                <Users className="mt-0.5 h-4 w-4 shrink-0 text-forest" />
+                <Users className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                 <span>
                   <span className="font-bold text-ink">{event.host.name}</span> · {event.host.handle}
                 </span>
               </p>
               <p className="flex items-start gap-2.5 text-ink/80">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-forest" />
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
                 <span>E-tiket juga dikirim ke email dan WhatsApp.</span>
               </p>
             </div>
@@ -805,9 +813,15 @@ function SuccessView({
               </div>
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted">
-                  Kode tiket
+                  Kode tiket ({ticket.tickets.length})
                 </p>
-                <p className="mt-1 text-xs font-extrabold text-ink">{ticket.ticketCode}</p>
+                <div className="mt-1 grid gap-0.5">
+                  {ticket.tickets.map((item) => (
+                    <p key={item.id} className="font-mono text-xs font-extrabold text-ink">
+                      {item.ticketCode}
+                    </p>
+                  ))}
+                </div>
               </div>
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted">
@@ -818,22 +832,30 @@ function SuccessView({
             </div>
           </div>
 
-          <div className="relative flex flex-col items-center justify-center border-t-2 border-dashed border-line bg-cream/60 p-6 md:border-l-2 md:border-t-0">
+          <div className="relative flex flex-col items-center justify-center border-t-2 border-dashed border-line bg-subtle p-6 md:border-l-2 md:border-t-0">
             <span className="absolute -left-3 top-1/2 hidden h-6 w-6 -translate-y-1/2 rounded-full border border-line bg-cream md:block" />
             <span className="absolute -right-3 top-1/2 hidden h-6 w-6 -translate-y-1/2 rounded-full border border-line bg-cream md:block" />
-            <div className="rounded-[22px] bg-white p-3.5 shadow-sm">
-              <QRCodeSVG
-                value={ticketUrl}
-                size={168}
-                bgColor="#ffffff"
-                fgColor="#18251f"
-                level="M"
-              />
+            <div className="grid gap-4">
+              {ticket.tickets.map((item, index) => (
+                <div key={item.id} className="flex flex-col items-center">
+                  <div className="rounded-[22px] bg-white p-3.5 shadow-sm">
+                    <QRCodeSVG
+                      value={ticketUrl(item.ticketCode)}
+                      size={132}
+                      bgColor="#ffffff"
+                      fgColor="#3d302b"
+                      level="M"
+                    />
+                  </div>
+                  <p className="mt-2.5 text-center text-[10px] font-bold uppercase tracking-[0.13em] text-muted">
+                    {ticket.tickets.length > 1
+                      ? `Tiket ${index + 1} · scan saat check-in`
+                      : "Scan saat check-in"}
+                  </p>
+                  <p className="mt-1 font-mono text-[10px] text-muted">{item.ticketCode}</p>
+                </div>
+              ))}
             </div>
-            <p className="mt-3 text-center text-[10px] font-bold uppercase tracking-[0.13em] text-muted">
-              Scan saat check-in
-            </p>
-            <p className="mt-1 text-center text-[10px] text-muted">{ticket.ticketCode}</p>
           </div>
         </div>
       </div>
@@ -842,14 +864,14 @@ function SuccessView({
         <button
           type="button"
           onClick={() => window.print()}
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-bold text-paper transition-all hover:-translate-y-0.5 hover:bg-forest"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-on-primary transition-all hover:-translate-y-0.5 hover:bg-primary-hover"
         >
           <Ticket className="h-4 w-4" />
           Simpan / print e-tiket
         </button>
         <Link
           href="/#discover"
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-line bg-paper px-5 text-sm font-bold text-ink transition-colors hover:bg-mist"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-line bg-paper px-5 text-sm font-bold text-ink transition-colors hover:bg-subtle"
         >
           Cari event lain
           <ArrowRight className="h-4 w-4" />
@@ -857,7 +879,7 @@ function SuccessView({
       </div>
 
       <p className="mt-5 flex items-center justify-center gap-2 text-center text-[11px] text-muted">
-        <MessageCircle className="h-3.5 w-3.5 text-forest" />
+        <MessageCircle className="h-3.5 w-3.5 text-accent" />
         Butuh bantuan? Balas pesan WhatsApp dari lockitin.id atau email halo@lockitin.id.
       </p>
     </div>
@@ -866,11 +888,11 @@ function SuccessView({
 
 function ExpiredView({ event, message }: { event: EventItem; message: string }) {
   return (
-    <div className="mx-auto mt-10 max-w-[560px] rounded-[30px] border border-line bg-paper p-7 text-center shadow-[0_26px_65px_-45px_rgba(24,37,31,0.45)] sm:p-9">
-      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-coral-soft text-coral">
+    <div className="mx-auto mt-10 max-w-[560px] rounded-[30px] border border-line bg-paper p-7 text-center shadow-[0_26px_65px_-45px_rgba(61,48,43,0.4)] sm:p-9">
+      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-danger-soft text-danger-text">
         <XCircle className="h-7 w-7" />
       </span>
-      <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.16em] text-coral">
+      <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.16em] text-danger-text">
         Kursi dilepas
       </p>
       <h1 className="mt-2 font-display text-[42px] leading-[0.95] tracking-[-0.02em] text-ink">
@@ -883,14 +905,14 @@ function ExpiredView({ event, message }: { event: EventItem; message: string }) 
       <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
         <Link
           href={`/events/${event.slug}`}
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm font-bold text-paper transition-all hover:-translate-y-0.5 hover:bg-forest"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-on-primary transition-all hover:-translate-y-0.5 hover:bg-primary-hover"
         >
           <LockKeyhole className="h-4 w-4" />
           Amankan kursi lagi
         </Link>
         <Link
           href="/#discover"
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-line bg-paper px-5 text-sm font-bold text-ink transition-colors hover:bg-mist"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-line bg-paper px-5 text-sm font-bold text-ink transition-colors hover:bg-subtle"
         >
           Lihat event lain
         </Link>

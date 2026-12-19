@@ -135,7 +135,7 @@ export function DiscoverClient({
 
   return (
     <div id="discover" className="scroll-mt-24">
-      <div className="rounded-[28px] border border-line bg-paper p-4 shadow-[0_18px_50px_-35px_rgba(24,37,31,0.3)] sm:p-5">
+      <div className="rounded-[28px] border border-line bg-paper p-4 shadow-[0_18px_50px_-35px_rgba(61,48,43,0.28)] sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted" />
@@ -144,7 +144,7 @@ export function DiscoverClient({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Cari workshop, live cooking, komunitas, atau lokasi…"
-              className="h-12 w-full rounded-2xl border border-line bg-cream/60 pl-11 pr-4 text-sm font-medium text-ink outline-none transition-colors placeholder:text-muted/80 focus:border-forest focus:bg-paper"
+              className="h-12 w-full rounded-2xl border border-field-border bg-field pl-11 pr-4 text-sm font-medium text-ink outline-none transition-colors placeholder:text-muted focus:border-primary"
               aria-label="Cari event"
             />
           </div>
@@ -155,15 +155,15 @@ export function DiscoverClient({
             className={cn(
               "inline-flex h-12 items-center justify-center gap-2 rounded-2xl border px-4 text-sm font-bold transition-colors",
               showFilters || hasActiveFilters
-                ? "border-forest bg-sage text-forest"
-                : "border-line bg-paper text-ink hover:bg-mist",
+                ? "border-primary bg-secondary text-accent"
+                : "border-line bg-paper text-ink hover:bg-subtle",
             )}
             aria-expanded={showFilters}
           >
             <SlidersHorizontal className="h-4 w-4" />
             Filter
             {activeFilterCount > 0 ? (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-forest px-1 text-[10px] text-paper">
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] text-on-primary">
                 {activeFilterCount}
               </span>
             ) : null}
@@ -180,8 +180,8 @@ export function DiscoverClient({
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition-colors",
                   forYou
-                    ? "border-sun bg-sun text-ink"
-                    : "border-line bg-cream/60 text-ink hover:bg-sun/25",
+                    ? "border-primary bg-primary-soft text-ink"
+                    : "border-line bg-subtle text-ink hover:bg-primary-soft/60",
                 )}
               >
                 <Sparkles className="h-3.5 w-3.5" />
@@ -195,9 +195,9 @@ export function DiscoverClient({
             <button
               type="button"
               onClick={() => openAuth("login")}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-cream/60 px-3.5 py-2 text-xs font-bold text-ink transition-colors hover:bg-sun/25"
+              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-subtle px-3.5 py-2 text-xs font-bold text-ink transition-colors hover:bg-primary-soft/60"
             >
-              <LogIn className="h-3.5 w-3.5 text-forest" />
+              <LogIn className="h-3.5 w-3.5 text-accent" />
               Masuk untuk membuka rekomendasi “Untukmu”
             </button>
           )}
@@ -215,8 +215,8 @@ export function DiscoverClient({
               className={cn(
                 "rounded-full px-3 py-1.5 text-xs font-bold transition-colors",
                 area === item
-                  ? "bg-forest text-paper"
-                  : "bg-mist text-ink/75 hover:bg-sage",
+                  ? "bg-primary text-on-primary"
+                  : "bg-subtle text-ink/75 hover:bg-secondary",
               )}
             >
               {item}
@@ -247,8 +247,8 @@ export function DiscoverClient({
                       className={cn(
                         "shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition-colors",
                         area === item
-                          ? "bg-forest text-paper"
-                          : "bg-mist text-ink/75 hover:bg-sage",
+                          ? "bg-primary text-on-primary"
+                          : "bg-subtle text-ink/75 hover:bg-secondary",
                       )}
                     >
                       {item}
@@ -270,8 +270,8 @@ export function DiscoverClient({
                       className={cn(
                         "shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors",
                         category === item
-                          ? "border-coral bg-coral text-paper"
-                          : "border-line bg-paper text-ink/75 hover:bg-mist",
+                          ? "border-primary bg-primary text-on-primary"
+                          : "border-line bg-paper text-ink/75 hover:bg-subtle",
                       )}
                     >
                       {item}
@@ -293,8 +293,8 @@ export function DiscoverClient({
                       className={cn(
                         "rounded-full border px-3 py-1.5 text-xs font-bold transition-colors",
                         price === item.value
-                          ? "border-ink bg-ink text-paper"
-                          : "border-line bg-paper text-ink/75 hover:bg-mist",
+                          ? "border-primary bg-primary text-on-primary"
+                          : "border-line bg-paper text-ink/75 hover:bg-subtle",
                       )}
                     >
                       {item.label}
@@ -314,7 +314,7 @@ export function DiscoverClient({
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1 text-xs font-bold text-coral transition-colors hover:text-ink"
+              className="inline-flex items-center gap-1 text-xs font-bold text-accent transition-colors hover:text-ink"
             >
               <X className="h-3.5 w-3.5" />
               Reset filter
@@ -325,7 +325,7 @@ export function DiscoverClient({
 
       <div className="mt-7 flex items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-coral">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
             {forYou && user
               ? "Rekomendasi sesuai minat"
               : "Pilihan minggu ini"}
@@ -351,7 +351,7 @@ export function DiscoverClient({
         </div>
       ) : (
         <div className="mt-7 rounded-[28px] border border-dashed border-line bg-paper px-6 py-16 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-mist text-forest">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-subtle text-accent">
             <Search className="h-5 w-5" />
           </div>
           <h3 className="mt-4 text-lg font-extrabold text-ink">Belum ada yang cocok</h3>
@@ -362,7 +362,7 @@ export function DiscoverClient({
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-5 inline-flex h-10 items-center rounded-full bg-ink px-4 text-sm font-bold text-paper"
+            className="mt-5 inline-flex h-10 items-center rounded-full bg-primary px-4 text-sm font-bold text-on-primary"
           >
             Lihat semua event
           </button>

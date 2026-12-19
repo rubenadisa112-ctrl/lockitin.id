@@ -22,10 +22,10 @@ export function CheckoutRouteClient({ slug }: { slug: string }) {
         <SiteHeader />
         <main className="flex flex-1 items-center justify-center px-5 py-20">
           <div className="max-w-[480px] text-center">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-mist text-forest">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-subtle text-accent">
               <Ticket className="h-6 w-6" />
             </span>
-            <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.16em] text-coral">
+            <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
               Checkout tidak tersedia
             </p>
             <h1 className="mt-2 font-display text-[46px] leading-[0.94] tracking-[-0.03em] text-ink sm:text-[54px]">
@@ -37,7 +37,7 @@ export function CheckoutRouteClient({ slug }: { slug: string }) {
             </p>
             <Link
               href="/#discover"
-              className="mt-7 inline-flex h-12 items-center gap-2 rounded-full bg-ink px-5 text-sm font-bold text-paper transition-all hover:-translate-y-0.5 hover:bg-forest"
+              className="mt-7 inline-flex h-12 items-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-on-primary transition-all hover:-translate-y-0.5 hover:bg-primary-hover"
             >
               <ArrowLeft className="h-4 w-4" />
               Jelajahi event live

@@ -15,10 +15,10 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import { AdminApplicationsPanel } from "@/components/admin-applications-panel";
 import { useDemo } from "@/components/demo-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { organizers } from "@/lib/data";
 import { PLANS, getMrr } from "@/lib/plans";
 import type { Organizer, PlanName, ReviewResult } from "@/lib/types";
 import {
@@ -29,9 +29,9 @@ import {
 import { cn, formatIDR } from "@/lib/utils";
 
 const planStyles: Record<PlanName, string> = {
-  Starter: "bg-mist text-ink/70",
-  Pro: "bg-sage text-forest",
-  Business: "bg-ink text-paper",
+  Starter: "bg-subtle text-primary-strong",
+  Pro: "bg-secondary text-accent",
+  Business: "bg-primary text-on-primary",
 };
 
 const kycLabels: Record<Organizer["kycStatus"], string> = {
@@ -41,9 +41,9 @@ const kycLabels: Record<Organizer["kycStatus"], string> = {
 };
 
 const kycStyles: Record<Organizer["kycStatus"], string> = {
-  verified: "bg-sage text-forest",
-  pending: "bg-[#f6e6b8] text-[#624d10]",
-  unverified: "bg-coral-soft text-[#8f3823]",
+  verified: "bg-secondary text-accent",
+  pending: "bg-warning-soft text-warning-text",
+  unverified: "bg-danger-soft text-danger-text",
 };
 
 type QueueFilter = "all" | ReviewResult;
@@ -51,6 +51,7 @@ type QueueFilter = "all" | ReviewResult;
 export default function AdminPage() {
   const {
     events,
+    organizers,
     plan,
     activeOrganizerId,
     approveEvent,
@@ -66,7 +67,7 @@ export default function AdminPage() {
           ? { ...organizer, plan }
           : organizer,
       ),
-    [activeOrganizerId, plan],
+    [activeOrganizerId, organizers, plan],
   );
 
   const organizerById = useMemo(
@@ -158,7 +159,7 @@ export default function AdminPage() {
         <div className="mx-auto max-w-[1180px] px-5 pb-20 pt-9 sm:px-8">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-coral">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
                 Admin review · lockitin.id
               </p>
               <h1 className="mt-2 font-display text-[48px] leading-[0.92] tracking-[-0.03em] text-ink sm:text-[58px]">
@@ -171,10 +172,10 @@ export default function AdminPage() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex w-fit items-center gap-2 rounded-full border border-line bg-paper px-4 py-2 text-xs font-bold text-ink">
-                <Clock3 className="h-3.5 w-3.5 text-coral" />
+                <Clock3 className="h-3.5 w-3.5 text-accent" />
                 {queue.length} acara menunggu review
               </span>
-              <span className="inline-flex w-fit items-center gap-2 rounded-full bg-sage px-4 py-2 text-xs font-bold text-forest">
+              <span className="inline-flex w-fit items-center gap-2 rounded-full bg-secondary px-4 py-2 text-xs font-bold text-accent">
                 <Wallet className="h-3.5 w-3.5" />
                 MRR {formatIDR(mrr)}
               </span>
@@ -188,28 +189,28 @@ export default function AdminPage() {
                 value: formatIDR(mrr),
                 note: `${paidSubscribers.length} pelanggan berbayar · ${starterSubscribers} Starter`,
                 icon: Wallet,
-                accent: "bg-sage text-forest",
+                accent: "bg-secondary text-accent",
               },
               {
                 label: "Pelanggan berbayar",
                 value: `${paidSubscribers.length}`,
                 note: `${resolvedOrganizers.filter((item) => item.plan === "Business").length} Business · ${resolvedOrganizers.filter((item) => item.plan === "Pro").length} Pro`,
                 icon: HandCoins,
-                accent: "bg-[#f6e6b8] text-[#624d10]",
+                accent: "bg-warning-soft text-warning-text",
               },
               {
                 label: "Event live",
                 value: `${liveEvents.length}`,
                 note: "Tayang di beranda dan bisa dibeli",
                 icon: CheckCircle2,
-                accent: "bg-mist text-forest",
+                accent: "bg-subtle text-accent",
               },
               {
                 label: "KYC terverifikasi",
                 value: `${verifiedKyc}`,
                 note: `${resolvedOrganizers.length - verifiedKyc} organizer masih menunggu KYC`,
                 icon: ShieldCheck,
-                accent: "bg-coral-soft text-coral",
+                accent: "bg-success-soft text-success-text",
               },
             ].map((stat) => {
               const Icon = stat.icon;
@@ -240,11 +241,13 @@ export default function AdminPage() {
             })}
           </div>
 
+          <AdminApplicationsPanel />
+
           <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
             <section className="min-w-0 rounded-[28px] border border-line bg-paper p-5 sm:p-6">
               <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-coral">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
                     Antrean validasi
                   </p>
                   <h2 className="mt-1.5 font-display text-[34px] leading-none tracking-[-0.02em] text-ink">
@@ -259,7 +262,7 @@ export default function AdminPage() {
                   type="button"
                   onClick={() => bulkApprove(autoApprovable.map((item) => item.event.id))}
                   disabled={autoApprovable.length === 0}
-                  className="inline-flex h-10 w-fit shrink-0 items-center gap-2 rounded-full bg-ink px-4 text-xs font-bold text-paper transition-all hover:-translate-y-0.5 hover:bg-forest disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
+                  className="inline-flex h-10 w-fit shrink-0 items-center gap-2 rounded-full bg-primary px-4 text-xs font-bold text-on-primary transition-all hover:-translate-y-0.5 hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
                 >
                   <ListChecks className="h-4 w-4" />
                   Setujui semua lolos otomatis ({autoApprovable.length})
@@ -273,8 +276,8 @@ export default function AdminPage() {
                   className={cn(
                     "shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-bold transition-colors",
                     filter === "all"
-                      ? "border-ink bg-ink text-paper"
-                      : "border-line bg-paper text-muted hover:bg-mist",
+                      ? "border-primary bg-primary text-on-primary"
+                      : "border-line bg-paper text-muted hover:bg-subtle",
                   )}
                 >
                   Semua · {queue.length}
@@ -288,8 +291,8 @@ export default function AdminPage() {
                       className={cn(
                         "shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-bold transition-colors",
                         filter === result
-                          ? "border-ink bg-ink text-paper"
-                          : "border-line bg-paper text-muted hover:bg-mist",
+                          ? "border-primary bg-primary text-on-primary"
+                          : "border-line bg-paper text-muted hover:bg-subtle",
                       )}
                     >
                       {REVIEW_RESULT_META[result].shortLabel} ·{" "}
@@ -301,8 +304,8 @@ export default function AdminPage() {
 
               <div className="mt-5 space-y-3">
                 {visibleQueue.length === 0 ? (
-                  <div className="rounded-[22px] border border-dashed border-line bg-cream/40 px-5 py-12 text-center">
-                    <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-sage text-forest">
+                  <div className="rounded-[22px] border border-dashed border-line bg-subtle px-5 py-12 text-center">
+                    <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-success-soft text-success-text">
                       <CheckCircle2 className="h-5 w-5" />
                     </span>
                     <p className="mt-3 text-sm font-extrabold text-ink">
@@ -321,7 +324,7 @@ export default function AdminPage() {
                     return (
                       <article
                         key={event.id}
-                        className="rounded-[22px] border border-line bg-cream/45 p-4 sm:p-5"
+                        className="rounded-[22px] border border-line bg-subtle/70 p-4 sm:p-5"
                       >
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                           <div className="min-w-0">
@@ -381,7 +384,7 @@ export default function AdminPage() {
                               type="button"
                               onClick={() => handleApprove(item)}
                               disabled={!validation.requiredPassed}
-                              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-ink px-3.5 text-xs font-bold text-paper transition-colors hover:bg-forest disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
+                              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-bold text-on-primary transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-primary-soft disabled:text-muted"
                               title={
                                 validation.requiredPassed
                                   ? "Setujui dan tayangkan acara"
@@ -394,7 +397,7 @@ export default function AdminPage() {
                             <button
                               type="button"
                               onClick={() => handleReject(event.id)}
-                              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-line bg-paper px-3.5 text-xs font-bold text-ink transition-colors hover:border-coral hover:text-coral"
+                              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-line bg-paper px-3.5 text-xs font-bold text-ink transition-colors hover:border-primary hover:text-accent"
                             >
                               <X className="h-3.5 w-3.5" />
                               Tolak
@@ -408,13 +411,13 @@ export default function AdminPage() {
                         </div>
 
                         {!validation.requiredPassed ? (
-                          <div className="mt-4 flex items-start gap-2 rounded-2xl bg-coral-soft/60 px-3.5 py-2.5 text-[11px] font-semibold leading-5 text-[#8f3823]">
+                          <div className="mt-4 flex items-start gap-2 rounded-2xl bg-danger-soft px-3.5 py-2.5 text-[11px] font-semibold leading-5 text-danger-text">
                             <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                             Syarat wajib belum terpenuhi:{" "}
                             {validation.failedRequired.map((check) => check.name).join(", ")}.
                           </div>
                         ) : failed.length > 0 ? (
-                          <div className="mt-4 flex items-start gap-2 rounded-2xl bg-[#f6e6b8]/55 px-3.5 py-2.5 text-[11px] font-semibold leading-5 text-[#624d10]">
+                          <div className="mt-4 flex items-start gap-2 rounded-2xl bg-warning-soft px-3.5 py-2.5 text-[11px] font-semibold leading-5 text-warning-text">
                             <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                             {failed.length} pemeriksaan tambahan belum lolos. Admin tetap bisa
                             menyetujui setelah menilai acara.
@@ -436,14 +439,14 @@ export default function AdminPage() {
                                 className={cn(
                                   "flex items-start gap-2 rounded-xl px-3 py-2.5 text-[11px] leading-5",
                                   check.passed
-                                    ? "bg-sage/40 text-ink/80"
-                                    : "bg-coral-soft/50 text-[#8f3823]",
+                                    ? "bg-secondary/40 text-ink/80"
+                                    : "bg-danger-soft text-danger-text",
                                 )}
                               >
                                 {check.passed ? (
-                                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest" />
+                                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
                                 ) : (
-                                  <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-coral" />
+                                  <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-danger-text" />
                                 )}
                                 <span>
                                   <span className="font-bold">{check.name}</span>
@@ -464,40 +467,40 @@ export default function AdminPage() {
             </section>
 
             <div className="min-w-0 space-y-5">
-              <section className="rounded-[28px] border border-line bg-ink p-5 text-paper sm:p-6">
+              <section className="rounded-[28px] border border-line bg-inverse p-5 text-on-inverse sm:p-6">
                 <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-paper/60">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-on-inverse/60">
                     Aturan validasi
                   </p>
-                  <ListChecks className="h-4 w-4 text-sun" />
+                  <ListChecks className="h-4 w-4 text-on-inverse-accent" />
                 </div>
                 <h2 className="mt-3 font-display text-[34px] leading-none tracking-[-0.02em]">
                   Otomatis dulu, manusia terakhir.
                 </h2>
                 <div className="mt-5 space-y-3 text-xs leading-5">
-                  <div className="rounded-2xl bg-paper/8 p-3.5">
-                    <p className="font-bold text-sun">Syarat wajib</p>
-                    <p className="mt-1 text-paper/65">
+                  <div className="rounded-2xl bg-on-inverse/8 p-3.5">
+                    <p className="font-bold text-on-inverse-accent">Syarat wajib</p>
+                    <p className="mt-1 text-on-inverse/65">
                       KYC terverifikasi, kapasitas 20–35 kursi, dan bebas kata penipuan.
                       Jika gagal, approve dikunci.
                     </p>
                   </div>
-                  <div className="rounded-2xl bg-paper/8 p-3.5">
-                    <p className="font-bold text-coral">Pemeriksaan tambahan</p>
-                    <p className="mt-1 text-paper/65">
+                  <div className="rounded-2xl bg-on-inverse/8 p-3.5">
+                    <p className="font-bold text-on-inverse-accent">Pemeriksaan tambahan</p>
+                    <p className="mt-1 text-on-inverse/65">
                       Judul ≥10 karakter, deskripsi ≥30 karakter, jadwal terisi, harga ≤Rp250
                       rb, dan bukan duplikat organizer.
                     </p>
                   </div>
-                  <div className="rounded-2xl bg-paper/8 p-3.5">
-                    <p className="font-bold text-paper">Urutan antrean</p>
-                    <p className="mt-1 text-paper/65">
+                  <div className="rounded-2xl bg-on-inverse/8 p-3.5">
+                    <p className="font-bold text-on-inverse">Urutan antrean</p>
+                    <p className="mt-1 text-on-inverse/65">
                       Business → Pro → Starter; di dalam paket: lolos otomatis → manual →
                       tertahan → berisiko.
                     </p>
                   </div>
                 </div>
-                <p className="mt-5 text-[11px] leading-5 text-paper/55">
+                <p className="mt-5 text-[11px] leading-5 text-on-inverse/55">
                   KYC hanya bisa dibaca admin. Perubahan paket dilakukan dari dashboard
                   organizer untuk simulasi.
                 </p>
@@ -506,14 +509,14 @@ export default function AdminPage() {
               <section className="rounded-[28px] border border-line bg-paper p-5 sm:p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-coral">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
                       KYC organizer
                     </p>
                     <h2 className="mt-1.5 text-lg font-extrabold text-ink">
                       Status verifikasi
                     </h2>
                   </div>
-                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sage text-forest">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-secondary text-accent">
                     <ShieldCheck className="h-5 w-5" />
                   </span>
                 </div>
@@ -526,7 +529,7 @@ export default function AdminPage() {
                       return (
                         <div
                           key={status}
-                          className="flex items-center justify-between rounded-2xl bg-cream/60 px-3.5 py-2.5"
+                          className="flex items-center justify-between rounded-2xl bg-subtle px-3.5 py-2.5"
                         >
                           <span className="text-xs font-semibold text-muted">
                             {kycLabels[status]}
@@ -555,7 +558,7 @@ export default function AdminPage() {
           <section className="mt-6 overflow-hidden rounded-[28px] border border-line bg-paper">
             <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line px-5 py-5 sm:px-6">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-coral">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
                   Langganan organizer
                 </p>
                 <h2 className="mt-1.5 font-display text-[34px] leading-none tracking-[-0.02em] text-ink">
@@ -563,7 +566,7 @@ export default function AdminPage() {
                 </h2>
               </div>
               <span className="inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-2 text-xs font-bold text-ink">
-                <Users className="h-3.5 w-3.5 text-forest" />
+                <Users className="h-3.5 w-3.5 text-accent" />
                 {resolvedOrganizers.length} organizer · {liveEvents.length} event live
               </span>
             </div>
@@ -588,8 +591,8 @@ export default function AdminPage() {
                       <tr
                         key={organizer.id}
                         className={cn(
-                          "transition-colors hover:bg-cream/60",
-                          organizer.id === activeOrganizerId && "bg-sage/25",
+                          "transition-colors hover:bg-subtle/70",
+                          organizer.id === activeOrganizerId && "bg-secondary/25",
                         )}
                       >
                         <td className="px-6 py-3.5">

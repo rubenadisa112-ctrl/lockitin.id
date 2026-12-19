@@ -23,26 +23,26 @@ export const REVIEW_RESULT_META: Record<
   auto: {
     label: "Lolos otomatis",
     shortLabel: "Lolos otomatis",
-    tone: "bg-sage text-forest",
-    dot: "bg-forest",
+    tone: "bg-success-soft text-success-text",
+    dot: "bg-success",
   },
   manual: {
     label: "Perlu cek manual",
     shortLabel: "Perlu cek manual",
-    tone: "bg-[#f6e6b8] text-[#624d10]",
-    dot: "bg-[#c9971d]",
+    tone: "bg-warning-soft text-warning-text",
+    dot: "bg-warning",
   },
   held: {
     label: "Tertahan, syarat wajib belum terpenuhi",
     shortLabel: "Tertahan",
-    tone: "bg-[#f6e6b8] text-[#624d10]",
-    dot: "bg-[#c9971d]",
+    tone: "bg-warning-soft text-warning-text",
+    dot: "bg-warning",
   },
   risky: {
     label: "Berisiko",
     shortLabel: "Berisiko",
-    tone: "bg-coral-soft text-[#8f3823]",
-    dot: "bg-coral",
+    tone: "bg-danger-soft text-danger-text",
+    dot: "bg-danger",
   },
 };
 
