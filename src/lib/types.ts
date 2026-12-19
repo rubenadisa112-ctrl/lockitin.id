@@ -1,0 +1,108 @@
+export type Interest =
+  | "Olahraga"
+  | "Live cooking"
+  | "Networking"
+  | "Musik"
+  | "Kuliner"
+  | "Seni & Budaya"
+  | "Teknologi"
+  | "Wellness"
+  | "Sosial";
+
+export type EventCategory = Interest;
+
+export type Area = "Denpasar" | "Renon" | "Sanur" | "Canggu" | "Ubud";
+
+export type PlanName = "Starter" | "Pro" | "Business";
+
+export type EventStatus = "live" | "review" | "rejected";
+
+export type KycStatus = "verified" | "pending" | "unverified";
+
+export type Host = {
+  name: string;
+  handle: string;
+  bio: string;
+  initials: string;
+  color: string;
+  verified: boolean;
+  eventsHosted: number;
+  instagram: string;
+};
+
+export type Organizer = {
+  id: string;
+  name: string;
+  handle: string;
+  plan: PlanName;
+  kycStatus: KycStatus;
+};
+
+export type EventItem = {
+  id: string;
+  slug: string;
+  title: string;
+  tagline: string;
+  description: string;
+  category: EventCategory;
+  area: Area;
+  venue: string;
+  address: string;
+  date: string;
+  endTime: string;
+  schedule: string;
+  price: number;
+  capacity: number;
+  sold: number;
+  checkInRate: number;
+  image: string;
+  imageAlt: string;
+  host: Host;
+  organizerId: string;
+  status: EventStatus;
+  highlight: boolean;
+  banner: boolean;
+  targetInterests: Interest[];
+  highlights: string[];
+  includes: string[];
+  goodToKnow: string[];
+  featured?: boolean;
+  badge?: string;
+};
+
+export type Plan = {
+  name: PlanName;
+  price: number;
+  rate: number;
+  feeMin: number;
+  maxActive: number | null;
+  highlightQuota: number;
+  bannerQuota: number;
+  extraInterest: boolean;
+  queuePriority: number;
+  tagline: string;
+  features: string[];
+};
+
+export type ValidationCheck = {
+  key: string;
+  name: string;
+  required: boolean;
+  passed: boolean;
+  detail: string;
+};
+
+export type ReviewResult = "auto" | "manual" | "held" | "risky";
+
+export type EventValidation = {
+  checks: ValidationCheck[];
+  result: ReviewResult;
+  requiredPassed: boolean;
+  failedRequired: ValidationCheck[];
+};
+
+export type DemoUser = {
+  name: string;
+  email: string;
+  interests: Interest[];
+};

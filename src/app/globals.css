@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #f7f4ec;
+  --color-paper: #fffdf8;
+  --color-ink: #18251f;
+  --color-forest: #1d4d3b;
+  --color-forest-deep: #12382a;
+  --color-coral: #ef6a4b;
+  --color-coral-soft: #f9d8ce;
+  --color-sun: #f3c75c;
+  --color-sage: #dfe8dc;
+  --color-mist: #edf2ea;
+  --color-line: #e4ded2;
+  --color-muted: #6c756f;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-instrument), Georgia, "Times New Roman", serif;
+}
+
+:root {
+  --background: #f7f4ec;
+  --foreground: #18251f;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+::selection {
+  background: #f3c75c;
+  color: #18251f;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.dot-grid {
+  background-image: radial-gradient(rgba(24, 37, 31, 0.13) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.paper-noise {
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(243, 199, 92, 0.18), transparent 26%),
+    radial-gradient(circle at 80% 10%, rgba(239, 106, 75, 0.12), transparent 24%),
+    radial-gradient(circle at 60% 85%, rgba(29, 77, 59, 0.1), transparent 28%);
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(1deg);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-float-soft {
+  animation: float-soft 7s ease-in-out infinite;
+}
+
+.animate-rise-in {
+  animation: rise-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
