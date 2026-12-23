@@ -88,6 +88,7 @@ function organizerRow(organizer: Organizer, seedHost?: EventItem["host"]) {
     handle: organizer.handle,
     plan: organizer.plan as PlanName,
     kyc_status: organizer.kycStatus,
+    trust_level: organizer.trustLevel,
     highlight_credits: quota.highlight,
     banner_credits: quota.banner,
     bio: seedHost?.bio ?? `Komunitas lokal di Bali yang rutin mengadakan acara.`,

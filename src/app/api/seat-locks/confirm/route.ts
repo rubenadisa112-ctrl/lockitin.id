@@ -44,12 +44,20 @@ export async function POST(request: Request) {
       orderId: string;
       tickets: Array<{ id: string; ticketCode: string }>;
       quantity: number;
+      subtotal?: number;
+      serviceFee?: number;
+      total?: number;
+      organizerCommission?: number;
     };
 
     return jsonNoStore({
       orderId: result.orderId,
       quantity: result.quantity,
       tickets: result.tickets,
+      subtotal: result.subtotal ?? null,
+      serviceFee: result.serviceFee ?? null,
+      total: result.total ?? null,
+      organizerCommission: result.organizerCommission ?? null,
       ticketCode: result.tickets[0]?.ticketCode ?? "",
       ticketCodes: result.tickets.map((ticket) => ticket.ticketCode),
     });

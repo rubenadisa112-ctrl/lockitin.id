@@ -8,6 +8,7 @@ import {
   events as seedEvents,
   organizers as seedOrganizers,
 } from "@/lib/data";
+import { normalizeTrustLevel } from "@/lib/payouts";
 import type {
   Area,
   EventCategory,
@@ -26,6 +27,7 @@ export type OrganizerRow = {
   handle: string;
   plan: PlanName;
   kyc_status: KycStatus;
+  trust_level: number | null;
   highlight_credits: number;
   banner_credits: number;
   bio: string;
@@ -99,6 +101,7 @@ export function mapOrganizer(row: OrganizerRow): Organizer {
     handle: row.handle,
     plan: row.plan,
     kycStatus: row.kyc_status,
+    trustLevel: normalizeTrustLevel(row.trust_level),
     highlightCredits: row.highlight_credits,
     bannerCredits: row.banner_credits,
     ownerUserId: row.owner_user_id,
@@ -109,6 +112,7 @@ export function mapEvent(
   row: EventRow,
   organizer: OrganizerRow | undefined,
   stats: { sold: number; checkedIn: number },
+  reviews?: { average: number; reviewCount: number },
 ): EventItem {
   const sold = row.base_sold + stats.sold;
   const checkInRate =
@@ -157,6 +161,8 @@ export function mapEvent(
     goodToKnow: row.good_to_know ?? [],
     featured: row.featured,
     badge: row.badge ?? undefined,
+    rating: reviews?.average,
+    reviewCount: reviews?.reviewCount ?? 0,
   };
 }
 
@@ -194,7 +200,7 @@ export const getAppData = cache(async (): Promise<AppData> => {
     supabase
       .from("organizers")
       .select(
-        "id,owner_user_id,name,handle,plan,kyc_status,highlight_credits,banner_credits,bio,initials,color,instagram,events_hosted_base",
+        "id,owner_user_id,name,handle,plan,kyc_status,trust_level,highlight_credits,banner_credits,bio,initials,color,instagram,events_hosted_base",
       )
       .order("name"),
     supabase.from("events").select("*").order("created_at", { ascending: false }),
@@ -216,19 +222,34 @@ export const getAppData = cache(async (): Promise<AppData> => {
   const organizerById = new Map(organizerRows.map((row) => [row.id, row]));
 
   let statsByEvent = new Map<string, { sold: number; checkedIn: number }>();
+  let reviewsByEvent = new Map<string, { average: number; reviewCount: number }>();
   if (eventRows.length > 0) {
     const eventIds = eventRows.map((row) => row.id);
-    const { data: stats, error: statsError } = await supabase.rpc(
-      "event_ticket_stats",
-      { p_event_ids: eventIds },
-    );
-    if (!statsError && Array.isArray(stats)) {
+    const [statsResult, reviewsResult] = await Promise.all([
+      supabase.rpc("event_ticket_stats", { p_event_ids: eventIds }),
+      supabase.rpc("event_review_summary", { p_event_ids: eventIds }),
+    ]);
+    if (!statsResult.error && Array.isArray(statsResult.data)) {
       statsByEvent = new Map(
         (
-          stats as Array<{ event_id: string; sold: number; checked_in: number }>
+          statsResult.data as Array<{ event_id: string; sold: number; checked_in: number }>
         ).map((item) => [
           item.event_id,
           { sold: item.sold, checkedIn: item.checked_in },
+        ]),
+      );
+    }
+    if (!reviewsResult.error && Array.isArray(reviewsResult.data)) {
+      reviewsByEvent = new Map(
+        (
+          reviewsResult.data as Array<{
+            event_id: string;
+            average: number | string;
+            review_count: number;
+          }>
+        ).map((item) => [
+          item.event_id,
+          { average: Number(item.average), reviewCount: Number(item.review_count) },
         ]),
       );
     }
@@ -236,10 +257,12 @@ export const getAppData = cache(async (): Promise<AppData> => {
 
   const organizers = organizerRows.map(mapOrganizer);
   const events = eventRows.map((row) =>
-    mapEvent(row, organizerById.get(row.organizer_id), statsByEvent.get(row.id) ?? {
-      sold: 0,
-      checkedIn: 0,
-    }),
+    mapEvent(
+      row,
+      organizerById.get(row.organizer_id),
+      statsByEvent.get(row.id) ?? { sold: 0, checkedIn: 0 },
+      reviewsByEvent.get(row.id),
+    ),
   );
 
   let activeOrganizerId = "";

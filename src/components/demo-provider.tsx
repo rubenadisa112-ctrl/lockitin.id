@@ -123,8 +123,9 @@ export function DemoProvider({
         id: activeOrganizerId || "org-dapur-pasar",
         name: "Organizer lockitin",
         handle: "@lockitin",
-        plan: "Starter",
+        plan: "Gratis",
         kycStatus: "unverified",
+        trustLevel: 0,
         highlightCredits: 0,
         bannerCredits: 0,
       }
@@ -192,10 +193,10 @@ export function DemoProvider({
       type: BoosterType,
       extraInterest: Interest | "" = "",
     ): Promise<BoosterResult> => {
-      if (plan === "Starter") {
+      if (plan === "Gratis") {
         return {
           ok: false,
-          message: "Paket Starter tidak bisa memasang iklan. Upgrade ke Pro atau Business.",
+          message: "Paket Gratis tidak bisa memasang iklan. Upgrade ke Pro atau Business.",
         };
       }
 
@@ -466,7 +467,7 @@ export function DemoProvider({
       {toast ? (
         <div
           role="status"
-          className="fixed bottom-5 left-1/2 z-[80] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center gap-3 rounded-2xl border border-on-inverse/10 bg-inverse px-4 py-3 text-sm font-bold text-on-inverse shadow-[0_20px_60px_-20px_rgba(61,48,43,0.65)]"
+          className="fixed bottom-5 left-1/2 z-[80] flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center gap-3 rounded-2xl border border-on-inverse/10 bg-inverse px-4 py-3 text-sm font-bold text-on-inverse shadow-[0_20px_60px_-20px_rgba(0,0,0,0.5)]"
         >
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-soft text-ink">
             <CheckCircle2 className="h-4 w-4" />

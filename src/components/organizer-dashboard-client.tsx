@@ -5,10 +5,13 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowUpRight,
   BarChart3,
+  Bell,
   Check,
   CheckCircle2,
   Clock3,
+  Download,
   Eye,
+  LifeBuoy,
   Megaphone,
   Plus,
   ScanLine,
@@ -26,12 +29,14 @@ import { interests as allInterests } from "@/lib/data";
 import {
   BOOST,
   PLANS,
+  SERVICE_FEE_PER_TICKET,
   formatPlanRate,
   getOrganizerNet,
   getPlanFee,
   getReach,
   planOrder,
 } from "@/lib/plans";
+import { getPayoutBreakdown, getPayoutSchedule } from "@/lib/payouts";
 import type { Interest, PlanName } from "@/lib/types";
 import {
   cn,
@@ -105,6 +110,8 @@ export default function OrganizerPage() {
     0,
   );
   const totalFee = gmv - netRevenue;
+  const payout = getPayoutSchedule(activeOrganizer.trustLevel);
+  const payoutBreakdown = getPayoutBreakdown(netRevenue, activeOrganizer.trustLevel);
   const fillRate = totalCapacity > 0 ? Math.round((totalSold / totalCapacity) * 100) : 0;
   const ratedEvents = liveEvents.filter((event) => event.checkInRate > 0);
   const avgCheckIn =
@@ -138,6 +145,78 @@ export default function OrganizerPage() {
     if (!result.ok) showToast(result.message);
   }
 
+  function handleSendReminder() {
+    if (!selectedPlan.autoReminders) {
+      showToast("Pengingat otomatis tersedia di paket Pro dan Business.");
+      return;
+    }
+    if (!selectedEvent) {
+      showToast("Belum ada event live untuk diingatkan.");
+      return;
+    }
+    showToast(
+      `Pengingat simulasi dikirim ke ${selectedEvent.sold} peserta ${selectedEvent.title}.`,
+    );
+  }
+
+  function handleExportReport() {
+    if (!selectedPlan.reportExport) {
+      showToast("Ekspor laporan tersedia di paket Business.");
+      return;
+    }
+    if (liveEvents.length === 0) {
+      showToast("Belum ada data event live untuk diekspor.");
+      return;
+    }
+    const header = [
+      "Event",
+      "Tanggal",
+      "Terjual",
+      "Kapasitas",
+      "GMV",
+      "Komisi",
+      "Payout bersih",
+    ];
+    const rows = liveEvents.map((event) => {
+      const gross = event.price * event.sold;
+      const fee = getPlanFee(event.price, plan) * event.sold;
+      return [
+        event.title,
+        event.date,
+        event.sold,
+        event.capacity,
+        gross,
+        fee,
+        gross - fee,
+      ];
+    });
+    const csv = [header, ...rows]
+      .map((row) =>
+        row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(","),
+      )
+      .join("\n");
+    const blob = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `laporan-lockitin-${activeOrganizer.handle}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    showToast(`Laporan CSV ${liveEvents.length} event live berhasil diunduh.`);
+  }
+
+  function handlePrioritySupport() {
+    if (!selectedPlan.prioritySupport) {
+      showToast("Bantuan prioritas tersedia untuk organizer Business.");
+      return;
+    }
+    showToast(
+      `Permintaan bantuan prioritas dari ${activeOrganizer.name} dikirim. Tim support akan menghubungi ${activeOrganizer.handle} (simulasi).`,
+    );
+  }
+
   return (
     <>
       <SiteHeader variant="dashboard" />
@@ -145,33 +224,35 @@ export default function OrganizerPage() {
         <div className="mx-auto max-w-[1180px] px-5 pb-20 pt-9 sm:px-8">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
+              <p className="lx-eyebrow text-muted">
                 Dashboard organizer
               </p>
-              <h1 className="mt-2 font-display text-[46px] leading-[0.92] tracking-[-0.03em] text-ink sm:text-[58px]">
+              <h1 className="type-h1 mt-3 tracking-[-0.04em] text-ink">
                 Halo, {activeOrganizer.name}.
               </h1>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-primary px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-on-primary">
+                <span className="rounded-full bg-primary px-3 py-1.5 type-label uppercase tracking-[0.12em] text-on-primary">
                   Paket {plan}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-accent">
+                <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1.5 type-label uppercase tracking-[0.12em] text-accent">
                   <ShieldCheck className="h-3 w-3" />
                   KYC {activeOrganizer.kycStatus}
                 </span>
-                <span className="text-xs font-semibold text-muted">
+                <span className="type-label text-muted">
                   {activeOrganizer.handle}
                 </span>
               </div>
-              <p className="mt-3 max-w-[600px] text-sm leading-6 text-muted">
-                Semua kursi dan omzet dihitung real-time dari event live milikmu. Fee paket
-                dipotong dari nilai tiket sebelum payout, bukan ditambahkan ke pembeli.
+              <p className="type-support mt-3 max-w-[600px] tabular-nums text-muted">
+                Semua kursi dan omzet dihitung real-time dari event live milikmu. Komisi paket
+                dipotong dari nilai tiket sebelum payout; pembeli membayar biaya layanan flat
+                Rp1.500 per tiket berbayar. Jadwal pencairan sama untuk semua paket; persentase
+                Tahap 1 H-2 mengikuti level kepercayaan (30–60%).
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5">
               <Link
                 href="/organizer/new"
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-on-primary shadow-sm transition-all hover:-translate-y-0.5 hover:bg-primary-hover"
+                className="type-action inline-flex h-12 items-center gap-2 rounded-full bg-primary px-5 text-on-primary shadow-sm transition-all hover:-translate-y-0.5 hover:bg-primary-hover"
               >
                 <Plus className="h-4 w-4" />
                 Buat event baru
@@ -186,7 +267,7 @@ export default function OrganizerPage() {
                       ?.scrollIntoView({ behavior: "smooth", block: "start" });
                   }, 20);
                 }}
-                className="inline-flex h-12 items-center gap-2 rounded-full border border-line bg-paper px-5 text-sm font-bold text-ink transition-colors hover:bg-subtle"
+                className="type-action inline-flex h-12 items-center gap-2 rounded-full border border-line bg-paper px-5 text-ink transition-colors hover:bg-subtle"
               >
                 <Megaphone className="h-4 w-4" />
                 Paket & booster
@@ -206,7 +287,7 @@ export default function OrganizerPage() {
                 type="button"
                 onClick={() => setTab(item.id)}
                 className={cn(
-                  "rounded-full px-4 py-2 text-xs font-bold transition-colors",
+                  "type-action rounded-full px-4 py-2 transition-colors",
                   tab === item.id
                     ? "bg-primary text-on-primary"
                     : "text-muted hover:text-ink",
@@ -224,14 +305,14 @@ export default function OrganizerPage() {
                   {
                     label: "GMV live",
                     value: formatCompactIDR(gmv),
-                    note: `${liveEvents.length} event live · sebelum fee paket`,
+                    note: `${liveEvents.length} event live · sebelum komisi paket`,
                     icon: BarChart3,
                     accent: "bg-secondary text-accent",
                   },
                   {
                     label: "Payout organizer",
                     value: formatCompactIDR(netRevenue),
-                    note: `Setelah fee ${formatPlanRate(selectedPlan.rate)} sebesar ${formatCompactIDR(totalFee)}`,
+                    note: `Setelah komisi ${formatPlanRate(selectedPlan.rate)} sebesar ${formatCompactIDR(totalFee)}`,
                     icon: Wallet,
                     accent: "bg-success-soft text-success-text",
                   },
@@ -259,10 +340,10 @@ export default function OrganizerPage() {
                   return (
                     <div
                       key={stat.label}
-                      className="rounded-[24px] border border-line bg-paper p-5"
+                      className="rounded-[16px] border border-line bg-paper p-5"
                     >
                       <div className="flex items-center justify-between">
-                        <p className="text-[11px] font-bold uppercase tracking-[0.13em] text-muted">
+                        <p className="type-label uppercase tracking-[0.13em] text-muted">
                           {stat.label}
                         </p>
                         <span
@@ -274,28 +355,28 @@ export default function OrganizerPage() {
                           <Icon className="h-4 w-4" />
                         </span>
                       </div>
-                      <p className="mt-5 text-[32px] font-extrabold leading-none tracking-[-0.04em] text-ink">
+                      <p className="font-body mt-5 text-[1.75rem] font-bold leading-[1.2] tracking-[-0.03em] tabular-nums text-ink">
                         {stat.value}
                       </p>
-                      <p className="mt-2 text-[11px] leading-5 text-muted">{stat.note}</p>
+                      <p className="type-label mt-2 text-muted">{stat.note}</p>
                     </div>
                   );
                 })}
               </div>
 
               <div className="mt-6 grid gap-5 lg:grid-cols-[1.35fr_0.65fr]">
-                <section className="rounded-[28px] border border-line bg-paper p-5 sm:p-6">
+                <section className="rounded-[16px] border border-line bg-paper p-5 sm:p-6">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="flex items-center gap-2 text-sm font-extrabold text-ink">
+                      <p className="type-action flex items-center gap-2 text-ink">
                         <BarChart3 className="h-4 w-4 text-accent" />
                         Kinerja per event live
                       </p>
-                      <p className="mt-1 text-xs text-muted">
-                        Omzet, fee paket {plan}, dan estimasi payout bersih
+                      <p className="type-label mt-1 text-muted">
+                        Omzet, komisi {plan}, dan estimasi payout bersih
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-bold text-accent">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 type-label tabular-nums text-accent">
                       <TrendingUp className="h-3.5 w-3.5" />
                       {fillRate}% kursi terisi
                     </span>
@@ -303,7 +384,7 @@ export default function OrganizerPage() {
 
                   <div className="mt-5 space-y-3">
                     {liveEvents.length === 0 ? (
-                      <p className="rounded-2xl bg-subtle px-4 py-6 text-center text-sm text-muted">
+                      <p className="type-support rounded-2xl bg-subtle px-4 py-6 text-center text-muted">
                         Belum ada event live. Buat event baru untuk mulai berjualan.
                       </p>
                     ) : (
@@ -321,23 +402,23 @@ export default function OrganizerPage() {
                           >
                             <div className="flex flex-wrap items-start justify-between gap-3">
                               <div className="min-w-0">
-                                <p className="text-sm font-extrabold text-ink">
+                                <p className="type-action text-ink">
                                   {event.title}
                                 </p>
-                                <p className="mt-1 text-[11px] text-muted">
+                                <p className="mt-1 type-label text-muted">
                                   {event.category} · {event.area} ·{" "}
                                   {formatEventDateShort(event.date)}
                                 </p>
                               </div>
                               <div className="flex items-center gap-2">
                                 {event.highlight ? (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-1 text-[10px] font-extrabold text-ink">
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-1 type-label text-ink">
                                     <Sparkles className="h-3 w-3" />
                                     Sorotan
                                   </span>
                                 ) : null}
                                 {event.banner ? (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-1 text-[10px] font-extrabold text-on-primary">
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-1 type-label text-on-primary">
                                     <Megaphone className="h-3 w-3" />
                                     Banner
                                   </span>
@@ -353,7 +434,7 @@ export default function OrganizerPage() {
                                 style={{ width: `${Math.min(100, percent)}%` }}
                               />
                             </div>
-                            <div className="mt-3 grid gap-2 text-[11px] sm:grid-cols-4">
+                            <div className="type-label mt-3 grid gap-2 tabular-nums sm:grid-cols-4">
                               <div>
                                 <p className="font-bold uppercase tracking-[0.1em] text-muted">
                                   Terjual
@@ -372,7 +453,7 @@ export default function OrganizerPage() {
                               </div>
                               <div>
                                 <p className="font-bold uppercase tracking-[0.1em] text-muted">
-                                  Fee {plan}
+                                  Komisi {plan}
                                 </p>
                                 <p className="mt-0.5 font-extrabold text-accent">
                                   − {formatIDR(fee)}
@@ -397,64 +478,83 @@ export default function OrganizerPage() {
                 <div className="space-y-5">
                   <section
                     id="payout"
-                    className="scroll-mt-28 rounded-[28px] border border-line bg-inverse p-5 text-on-inverse sm:p-6"
+                    className="scroll-mt-28 rounded-[16px] border border-line bg-inverse p-5 text-on-inverse sm:p-6"
                   >
                     <div className="flex items-center justify-between">
-                      <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-on-inverse/60">
+                      <p className="lx-eyebrow text-on-inverse/60">
                         Estimasi payout
                       </p>
-                      <span className="rounded-full bg-on-inverse/10 px-2.5 py-1 text-[10px] font-bold text-on-inverse-accent">
-                        50 / 50
+                      <span className="rounded-full bg-on-inverse/10 px-2.5 py-1 type-label text-on-inverse-accent">
+                        {payout.label}
                       </span>
                     </div>
-                    <p className="mt-4 font-display text-[38px] leading-none tracking-[-0.02em]">
-                      {formatIDR(Math.round(netRevenue * 0.5))}
+                    <p className="font-body mt-4 text-[1.75rem] font-bold leading-[1.2] tracking-[-0.03em] tabular-nums">
+                      {formatIDR(payoutBreakdown.stage1)}
                     </p>
-                    <p className="mt-1.5 text-xs text-on-inverse/60">
-                      Milestone H-2 (50%) dari total bersih {formatIDR(netRevenue)}
+                    <p className="type-support mt-1.5 tabular-nums text-on-inverse/60">
+                      Tahap 1 di {payout.stage1Timing} · {payout.stage1Percent}% dana bersih (
+                      {payout.stage1Cap === null
+                        ? "tanpa batas"
+                        : `maks. ${formatIDR(payout.stage1Cap)}`}
+                      ) dari total bersih {formatIDR(netRevenue)}
                     </p>
 
                     <div className="mt-6 space-y-4">
                       <div className="relative border-l border-on-inverse/20 pl-5">
                         <span className="absolute -left-[5px] top-1 h-2.5 w-2.5 rounded-full bg-on-inverse-accent" />
-                        <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-on-inverse-accent">
-                          H-2 · Cair 50%
+                        <p className="type-label uppercase tabular-nums tracking-[0.13em] text-on-inverse-accent">
+                          {payout.stage1Timing} · Tahap 1 ({payout.stage1Percent}%)
                         </p>
-                        <p className="mt-1 text-sm font-extrabold">
-                          {formatIDR(Math.round(netRevenue * 0.5))}
+                        <p className="mt-1 text-base font-bold tabular-nums">
+                          {formatIDR(payoutBreakdown.stage1)}
                         </p>
-                        <p className="mt-1 text-[11px] leading-5 text-on-inverse/60">
-                          Untuk pembelian bahan, konsumsi, dan operasional hari-H.
+                        <p className="type-support mt-1 text-on-inverse/60">
+                          {payout.stage1Percent}% dana bersih yang sudah terkumpul, hanya untuk
+                          organizer yang lolos KYC dan eventnya disetujui admin.{" "}
+                          {payout.stage1Cap === null
+                            ? "Level ini tanpa batas Tahap 1."
+                            : `Level 0 dibatasi maksimal ${formatIDR(payout.stage1Cap)}.`}{" "}
+                          {payoutBreakdown.capped
+                            ? `Nilai ${payout.stage1Percent}% penuh ${formatIDR(payoutBreakdown.stage1Raw)} dibatasi batas Tahap 1.`
+                            : ""}
                         </p>
                       </div>
                       <div className="relative border-l border-on-inverse/20 pl-5">
                         <span className="absolute -left-[5px] top-1 h-2.5 w-2.5 rounded-full bg-primary" />
-                        <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-on-inverse-accent">
-                          H+1 · Cair 50%
+                        <p className="type-label uppercase tracking-[0.13em] text-on-inverse-accent">
+                          {payout.stage2Timing} · Tahap 2 (sisa dana bersih)
                         </p>
-                        <p className="mt-1 text-sm font-extrabold">
-                          {formatIDR(netRevenue - Math.round(netRevenue * 0.5))}
+                        <p className="mt-1 text-base font-bold tabular-nums">
+                          {formatIDR(payoutBreakdown.stage2)}
                         </p>
-                        <p className="mt-1 text-[11px] leading-5 text-on-inverse/60">
-                          Otomatis setelah check-in QR tercatat dan tidak ada sengketa.
+                        <p className="type-support mt-1 text-on-inverse/60">
+                          Seluruh sisa dana bersih setelah check-in QR tercatat dan tidak ada
+                          sengketa terbuka. Tiket yang terjual setelah H-2 masuk ke tahap ini.
                         </p>
                       </div>
                     </div>
 
-                    <div className="mt-6 rounded-2xl bg-on-inverse/8 p-3.5 text-[11px] leading-5 text-on-inverse/70">
-                      <span className="font-bold text-on-inverse">Catatan:</span> payout dan
-                      perpindahan paket adalah simulasi demo. Di produksi, pencairan memakai
-                      disbursement payment gateway setelah verifikasi legal.
+                    <div className="type-support mt-6 space-y-2 rounded-2xl bg-on-inverse/8 p-3.5 tabular-nums text-on-inverse/70">
+                      <p>
+                        <span className="font-bold text-on-inverse">Catatan:</span>{" "}
+                        {payout.timingNote}
+                      </p>
+                      <p>{payout.disputeNote}</p>
+                      <p>
+                        {payout.scheduleNote} Langganan tidak mengubah jadwal pencairan,
+                        persentase pencairan, atau level kepercayaan. Angka di atas simulasi
+                        demo.
+                      </p>
                     </div>
                   </section>
 
-                  <section className="rounded-[26px] border border-line bg-paper p-5 sm:p-6">
+                  <section className="rounded-[16px] border border-line bg-paper p-5 sm:p-6">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
+                        <p className="lx-eyebrow text-muted">
                           Check-in
                         </p>
-                        <h2 className="mt-1.5 text-lg font-extrabold text-ink">
+                        <h2 className="type-h3 mt-1.5 text-ink">
                           Kehadiran peserta
                         </h2>
                       </div>
@@ -462,15 +562,15 @@ export default function OrganizerPage() {
                         <ScanLine className="h-5 w-5" />
                       </span>
                     </div>
-                    <p className="mt-4 font-display text-[40px] leading-none text-accent">
+                    <p className="font-body mt-4 text-[1.75rem] font-bold leading-[1.2] tracking-[-0.03em] tabular-nums text-ink">
                       {avgCheckIn > 0 ? `${avgCheckIn}%` : "—"}
                     </p>
-                    <p className="mt-2 text-xs leading-5 text-muted">
+                    <p className="type-label mt-2 text-muted">
                       Rata-rata check-in dari event live yang sudah berjalan.
                     </p>
                     <Link
                       href="/check-in"
-                      className="mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-xs font-bold text-on-primary transition-colors hover:bg-primary-hover"
+                      className="type-action mt-5 inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-on-primary transition-colors hover:bg-primary-hover"
                     >
                       <ScanLine className="h-4 w-4" />
                       Buka scanner check-in
@@ -479,19 +579,114 @@ export default function OrganizerPage() {
                 </div>
               </div>
 
-              <section className="mt-6 overflow-hidden rounded-[28px] border border-line bg-paper">
+              <section className="mt-6 grid gap-4 md:grid-cols-3">
+                {(
+                  [
+                    {
+                      id: "reminder",
+                      icon: Bell,
+                      title: "Pengingat peserta",
+                      included: selectedPlan.autoReminders,
+                      includedLabel: "Termasuk Pro & Business",
+                      lockedNote: "Tersedia mulai paket Pro.",
+                      readyNote: "Kirim pengingat simulasi ke peserta event live pilihanmu.",
+                      actionLabel: "Kirim pengingat",
+                      activeLabel: "Aktif",
+                      onClick: handleSendReminder,
+                    },
+                    {
+                      id: "export",
+                      icon: Download,
+                      title: "Ekspor laporan",
+                      included: selectedPlan.reportExport,
+                      includedLabel: "Termasuk Business",
+                      lockedNote: "Tersedia di paket Business.",
+                      readyNote: "Unduh rekap penjualan dan payout event live dalam format CSV.",
+                      actionLabel: "Unduh CSV",
+                      activeLabel: "Aktif",
+                      onClick: handleExportReport,
+                    },
+                    {
+                      id: "support",
+                      icon: LifeBuoy,
+                      title: "Bantuan prioritas",
+                      included: selectedPlan.prioritySupport,
+                      includedLabel: "Termasuk Business",
+                      lockedNote: "Tersedia di paket Business.",
+                      readyNote: "Minta bantuan tim support prioritas untuk kebutuhan acaramu.",
+                      actionLabel: "Hubungi support",
+                      activeLabel: "Prioritas",
+                      onClick: handlePrioritySupport,
+                    },
+                  ] as const
+                ).map((feature) => {
+                  const Icon = feature.icon;
+                  return (
+                    <div
+                      key={feature.id}
+                      className="flex flex-col rounded-[16px] border border-line bg-paper p-5 sm:p-6"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <span
+                          className={cn(
+                            "flex h-10 w-10 items-center justify-center rounded-2xl",
+                            feature.included
+                              ? "bg-secondary text-accent"
+                              : "bg-subtle text-muted",
+                          )}
+                        >
+                          <Icon className="h-5 w-5" />
+                        </span>
+                        <span
+                          className={cn(
+                            "rounded-full px-2.5 py-1 type-label uppercase tracking-[0.1em]",
+                            feature.included
+                              ? "bg-secondary text-accent"
+                              : "bg-subtle text-muted",
+                          )}
+                        >
+                          {feature.included ? feature.activeLabel : "Terkunci"}
+                        </span>
+                      </div>
+                      <h3 className="type-h3 mt-4 tracking-[-0.01em] text-ink">
+                        {feature.title}
+                      </h3>
+                      <p className="type-support mt-1.5 flex-1 text-muted">
+                        {feature.included ? feature.readyNote : feature.lockedNote}
+                      </p>
+                      <p className="type-label mt-3 uppercase tracking-[0.12em] text-accent">
+                        {feature.includedLabel}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={feature.onClick}
+                        className={cn(
+                          "type-action mt-3 inline-flex h-10 items-center justify-center gap-2 rounded-full transition-colors",
+                          feature.included
+                            ? "bg-primary text-on-primary hover:bg-primary-hover"
+                            : "border border-line bg-subtle text-muted hover:text-ink",
+                        )}
+                      >
+                        {feature.included ? feature.actionLabel : "Upgrade untuk akses"}
+                      </button>
+                    </div>
+                  );
+                })}
+              </section>
+
+              <section className="mt-6 overflow-hidden rounded-[16px] border border-line bg-paper">
                 <div className="flex flex-wrap items-end justify-between gap-3 border-b border-line px-5 py-5 sm:px-6">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
+                    <p className="lx-eyebrow text-muted">
                       Event kamu
                     </p>
-                    <h2 className="mt-1.5 font-display text-[34px] leading-none tracking-[-0.02em] text-ink">
+                    <h2 className="type-h2 mt-1.5 tracking-[-0.035em] text-ink">
                       Semua acara
                     </h2>
                   </div>
                   <Link
                     href="/organizer/new"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-line px-3.5 py-2 text-xs font-bold text-ink transition-colors hover:bg-subtle"
+                    className="type-action inline-flex items-center gap-1.5 rounded-full border border-line px-3.5 py-2 text-ink transition-colors hover:bg-subtle"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Tambah event
@@ -499,9 +694,9 @@ export default function OrganizerPage() {
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[820px] text-left text-sm">
+                  <table className="w-full min-w-[820px] text-left text-sm tabular-nums">
                     <thead>
-                      <tr className="border-b border-line text-[10px] font-bold uppercase tracking-[0.12em] text-muted">
+                      <tr className="border-b border-line type-label uppercase tracking-[0.12em] text-muted">
                         <th className="px-6 py-3.5">Event</th>
                         <th className="px-4 py-3.5">Tanggal</th>
                         <th className="px-4 py-3.5">Terjual</th>
@@ -518,11 +713,11 @@ export default function OrganizerPage() {
                         >
                           <td className="px-6 py-4">
                             <p className="font-extrabold text-ink">{event.title}</p>
-                            <p className="mt-1 text-[11px] text-muted">
+                            <p className="mt-1 type-label text-muted">
                               {event.category} · {event.area}
                             </p>
                           </td>
-                          <td className="px-4 py-4 text-xs font-semibold text-muted">
+                          <td className="px-4 py-4 text-sm text-muted">
                             {formatEventDateShort(event.date)}
                           </td>
                           <td className="px-4 py-4 font-bold text-ink">
@@ -534,14 +729,14 @@ export default function OrganizerPage() {
                           <td className="px-4 py-4">
                             <span
                               className={cn(
-                                "inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em]",
+                                "inline-flex rounded-full px-2.5 py-1 type-label uppercase tracking-[0.08em]",
                                 statusStyles[event.status],
                               )}
                             >
                               {statusLabels[event.status]}
                             </span>
                           </td>
-                          <td className="px-4 py-4 text-xs font-semibold text-muted">
+                          <td className="px-4 py-4 text-sm text-muted">
                             {event.checkInRate > 0 ? `${event.checkInRate}%` : "—"}
                           </td>
                           <td className="px-6 py-4 text-right">
@@ -556,13 +751,13 @@ export default function OrganizerPage() {
                             ) : event.status === "review" ? (
                               <Link
                                 href="/admin"
-                                className="inline-flex items-center gap-1 text-[11px] font-bold text-accent underline underline-offset-4"
+                                className="type-action inline-flex items-center gap-1 text-accent underline underline-offset-4"
                               >
                                 Cek review
                                 <ArrowUpRight className="h-3 w-3" />
                               </Link>
                             ) : (
-                              <span className="text-[11px] text-muted">—</span>
+                              <span className="type-label text-muted">—</span>
                             )}
                           </td>
                         </tr>
@@ -576,18 +771,22 @@ export default function OrganizerPage() {
             <section id="paket" className="scroll-mt-24 pt-6">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-accent">
+                  <p className="lx-eyebrow text-muted">
                     Langganan organizer
                   </p>
-                  <h2 className="mt-2 font-display text-[42px] leading-[0.94] tracking-[-0.02em] text-ink sm:text-[50px]">
+                  <h2 className="type-h2 mt-2 tracking-[-0.04em] text-ink">
                     Pilih paket sesuai skala acaramu.
                   </h2>
-                  <p className="mt-3 max-w-[620px] text-sm leading-6 text-muted">
-                    Fee dipotong dari harga tiket organizer. Pembeli tetap membayar harga tiket
-                    saja. Perpindahan paket di demo ini langsung aktif di memori.
+                  <p className="type-support mt-3 max-w-[620px] tabular-nums text-muted">
+                    Komisi dipotong dari harga tiket organizer. Pembeli membayar harga tiket
+                    ditambah biaya layanan flat {formatIDR(SERVICE_FEE_PER_TICKET)} per tiket
+                    berbayar; event gratis dan tiket refund bebas biaya. Paket tidak mengubah
+                    jadwal pencairan, persentase pencairan, atau level kepercayaan. Pengingat
+                    peserta termasuk Pro ke atas; ekspor laporan dan bantuan prioritas khusus
+                    Business. Perpindahan paket di demo ini langsung aktif di memori.
                   </p>
                 </div>
-                <span className="inline-flex w-fit items-center gap-2 rounded-full border border-line bg-paper px-4 py-2 text-xs font-bold text-ink">
+                <span className="type-label inline-flex w-fit items-center gap-2 rounded-full border border-line bg-paper px-4 py-2 tabular-nums text-ink">
                   <Wallet className="h-3.5 w-3.5 text-accent" />
                   Tagihan {plan}: {formatIDR(selectedPlan.price)}/bulan
                 </span>
@@ -601,9 +800,9 @@ export default function OrganizerPage() {
                     <div
                       key={name}
                       className={cn(
-                        "flex flex-col rounded-[28px] border p-5 sm:p-6",
+                        "flex flex-col rounded-[16px] border p-5 sm:p-6",
                         current
-                          ? "border-primary bg-inverse text-on-inverse shadow-[0_28px_65px_-40px_rgba(61,48,43,0.75)]"
+                          ? "border-primary bg-inverse text-on-inverse shadow-[0_28px_65px_-40px_rgba(0,0,0,0.55)]"
                           : "border-line bg-paper text-ink",
                       )}
                     >
@@ -611,7 +810,7 @@ export default function OrganizerPage() {
                         <div>
                           <p
                             className={cn(
-                              "text-[11px] font-bold uppercase tracking-[0.14em]",
+                              "type-label uppercase tracking-[0.14em]",
                               current ? "text-on-inverse-accent" : "text-accent",
                             )}
                           >
@@ -619,7 +818,7 @@ export default function OrganizerPage() {
                           </p>
                           <p
                             className={cn(
-                              "mt-2 text-[32px] font-extrabold leading-none tracking-[-0.04em]",
+                              "font-body mt-2 text-[1.75rem] font-bold leading-[1.2] tracking-[-0.03em] tabular-nums",
                               current ? "text-on-inverse" : "text-ink",
                             )}
                           >
@@ -627,7 +826,7 @@ export default function OrganizerPage() {
                           </p>
                           <p
                             className={cn(
-                              "mt-1 text-[11px] font-semibold",
+                              "type-label mt-1",
                               current ? "text-on-inverse/55" : "text-muted",
                             )}
                           >
@@ -635,7 +834,7 @@ export default function OrganizerPage() {
                           </p>
                         </div>
                         {current ? (
-                          <span className="rounded-full bg-primary-soft px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.1em] text-ink">
+                          <span className="rounded-full bg-primary-soft px-2.5 py-1 type-label uppercase tracking-[0.1em] text-ink">
                             Aktif
                           </span>
                         ) : null}
@@ -643,7 +842,7 @@ export default function OrganizerPage() {
 
                       <p
                         className={cn(
-                          "mt-4 text-sm leading-6",
+                          "type-support mt-4",
                           current ? "text-on-inverse/70" : "text-muted",
                         )}
                       >
@@ -652,7 +851,7 @@ export default function OrganizerPage() {
 
                       <div
                         className={cn(
-                          "mt-5 grid grid-cols-2 gap-2 rounded-2xl p-3.5 text-[11px]",
+                          "type-label mt-5 grid grid-cols-2 gap-2 rounded-2xl p-3.5 tabular-nums",
                           current ? "bg-on-inverse/8" : "bg-subtle",
                         )}
                       >
@@ -663,7 +862,7 @@ export default function OrganizerPage() {
                               current ? "text-on-inverse/50" : "text-muted",
                             )}
                           >
-                            Fee tiket
+                            Komisi tiket
                           </p>
                           <p className="mt-1 text-sm font-extrabold">
                             {formatPlanRate(item.rate)}
@@ -676,10 +875,10 @@ export default function OrganizerPage() {
                               current ? "text-on-inverse/50" : "text-muted",
                             )}
                           >
-                            Minimum
+                            Biaya layanan
                           </p>
                           <p className="mt-1 text-sm font-extrabold">
-                            {formatIDR(item.feeMin)}
+                            {formatIDR(SERVICE_FEE_PER_TICKET)}/tiket
                           </p>
                         </div>
                       </div>
@@ -689,7 +888,7 @@ export default function OrganizerPage() {
                           <li
                             key={feature}
                             className={cn(
-                              "flex items-start gap-2 text-xs leading-5",
+                              "type-support flex items-start gap-2",
                               current ? "text-on-inverse/75" : "text-ink/80",
                             )}
                           >
@@ -707,12 +906,13 @@ export default function OrganizerPage() {
 
                       <p
                         className={cn(
-                          "mt-5 text-[11px]",
+                          "type-support mt-5 tabular-nums",
                           current ? "text-on-inverse/55" : "text-muted",
                         )}
                       >
-                        Contoh tiket {formatIDR(100000)} → fee{" "}
-                        {formatIDR(getPlanFee(100000, name))}
+                        Contoh tiket {formatIDR(100000)} → komisi{" "}
+                        {formatIDR(getPlanFee(100000, name))}, pembeli bayar{" "}
+                        {formatIDR(100000 + SERVICE_FEE_PER_TICKET)}
                       </p>
 
                       <button
@@ -720,7 +920,7 @@ export default function OrganizerPage() {
                         disabled={current}
                         onClick={() => changePlan(name as PlanName)}
                         className={cn(
-                          "mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl text-xs font-bold transition-all",
+                          "type-action mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl transition-all",
                           current
                             ? "cursor-default border border-on-inverse/15 bg-on-inverse/10 text-on-inverse/80"
                             : "bg-primary text-on-primary hover:-translate-y-0.5 hover:bg-primary-hover",
@@ -734,13 +934,13 @@ export default function OrganizerPage() {
               </div>
 
               <div className="mt-6 grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
-                <section className="rounded-[28px] border border-line bg-paper p-5 sm:p-6">
+                <section className="rounded-[16px] border border-line bg-paper p-5 sm:p-6">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
+                      <p className="lx-eyebrow text-muted">
                         Kuota booster bulan ini
                       </p>
-                      <h3 className="mt-2 text-xl font-extrabold tracking-[-0.02em] text-ink">
+                      <h3 className="type-h3 mt-2 tracking-[-0.02em] text-ink">
                         Atur sorotan & banner
                       </h3>
                     </div>
@@ -751,24 +951,24 @@ export default function OrganizerPage() {
 
                   <div className="mt-5 grid grid-cols-2 gap-3">
                     <div className="rounded-2xl bg-subtle p-4">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted">
+                      <p className="type-label uppercase tracking-[0.12em] text-muted">
                         Highlight tersisa
                       </p>
-                      <p className="mt-1 text-2xl font-extrabold text-ink">
+                      <p className="font-body mt-1 text-[1.75rem] font-bold leading-[1.2] tracking-[-0.03em] tabular-nums text-ink">
                         {highlightCredits}
                       </p>
-                      <p className="mt-1 text-[11px] text-muted">
+                      <p className="type-label mt-1 tabular-nums text-muted">
                         Harga {formatIDR(BOOST.highlight)}
                       </p>
                     </div>
                     <div className="rounded-2xl bg-subtle p-4">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted">
+                      <p className="type-label uppercase tracking-[0.12em] text-muted">
                         Banner tersisa
                       </p>
-                      <p className="mt-1 text-2xl font-extrabold text-ink">
+                      <p className="font-body mt-1 text-[1.75rem] font-bold leading-[1.2] tracking-[-0.03em] tabular-nums text-ink">
                         {bannerCredits}
                       </p>
-                      <p className="mt-1 text-[11px] text-muted">
+                      <p className="type-label mt-1 tabular-nums text-muted">
                         Harga {formatIDR(BOOST.banner)}
                       </p>
                     </div>
@@ -776,11 +976,11 @@ export default function OrganizerPage() {
 
                   <div className="mt-5 space-y-3">
                     <label className="block">
-                      <span className="text-xs font-bold text-ink">Pilih acara live</span>
+                      <span className="type-label text-ink">Pilih acara live</span>
                       <select
                         value={selectedEvent?.id ?? ""}
                         onChange={(event) => setBoosterEventId(event.target.value)}
-                        className="mt-2 h-12 w-full rounded-2xl border border-field-border bg-field px-4 text-sm font-medium text-ink outline-none focus:border-primary"
+                        className="mt-2 h-12 w-full rounded-2xl border border-field-border bg-field px-4 text-base font-medium text-ink outline-none focus:border-primary"
                       >
                         {liveEvents.map((event) => (
                           <option key={event.id} value={event.id}>
@@ -790,7 +990,7 @@ export default function OrganizerPage() {
                       </select>
                     </label>
                     <div>
-                      <p className="text-xs font-bold text-ink">Jenis booster</p>
+                      <p className="type-label text-ink">Jenis booster</p>
                       <div className="mt-2 grid grid-cols-2 gap-2">
                         {(
                           [
@@ -813,7 +1013,7 @@ export default function OrganizerPage() {
                               type="button"
                               onClick={() => setBoosterType(item.id)}
                               className={cn(
-                                "inline-flex h-11 items-center justify-center gap-2 rounded-xl border text-xs font-bold transition-colors",
+                                "type-action inline-flex h-11 items-center justify-center gap-2 rounded-xl border transition-colors",
                                 boosterType === item.id
                                   ? "border-primary bg-secondary text-accent"
                                   : "border-line bg-paper text-ink hover:bg-subtle",
@@ -828,7 +1028,7 @@ export default function OrganizerPage() {
                     </div>
                     {canUseExtraInterest ? (
                       <label className="block">
-                        <span className="flex items-center gap-1.5 text-xs font-bold text-ink">
+                        <span className="type-label flex items-center gap-1.5 text-ink">
                           <Target className="h-3.5 w-3.5 text-accent" />
                           Target minat tambahan (Business)
                         </span>
@@ -837,7 +1037,7 @@ export default function OrganizerPage() {
                           onChange={(event) =>
                             setExtraInterest(event.target.value as Interest | "")
                           }
-                          className="mt-2 h-12 w-full rounded-2xl border border-field-border bg-field px-4 text-sm font-medium text-ink outline-none focus:border-primary"
+                          className="mt-2 h-12 w-full rounded-2xl border border-field-border bg-field px-4 text-base font-medium text-ink outline-none focus:border-primary"
                         >
                           <option value="">Tanpa tambahan</option>
                           {allInterests
@@ -852,7 +1052,7 @@ export default function OrganizerPage() {
                       </label>
                     ) : null}
                     {selectedEvent ? (
-                      <p className="rounded-2xl bg-subtle p-3.5 text-[11px] leading-5 text-accent">
+                      <p className="type-support rounded-2xl bg-subtle p-3.5 tabular-nums text-accent">
                         Target saat ini:{" "}
                         <span className="font-bold">
                           {selectedEvent.targetInterests.length > 0
@@ -873,10 +1073,10 @@ export default function OrganizerPage() {
                   <button
                     type="button"
                     onClick={handleActivateBooster}
-                    disabled={plan === "Starter" || !selectedEvent || alreadyBoosted}
-                    className="mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-sm font-bold text-on-primary transition-all hover:-translate-y-0.5 hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+                    disabled={plan === "Gratis" || !selectedEvent || alreadyBoosted}
+                    className="type-action mt-4 inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-on-primary transition-all hover:-translate-y-0.5 hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
                   >
-                    {plan === "Starter"
+                    {plan === "Gratis"
                       ? "Upgrade paket dulu untuk pasang iklan"
                       : alreadyBoosted
                         ? `${boosterType === "highlight" ? "Highlight" : "Banner"} sudah aktif`
@@ -884,13 +1084,13 @@ export default function OrganizerPage() {
                             boosterFree ? "Gratis (pakai kuota)" : formatIDR(boosterPrice)
                           }`}
                   </button>
-                  {plan === "Starter" ? (
-                    <p className="mt-3 text-[11px] leading-5 text-muted">
-                      Paket Starter tidak memiliki booster. Naik ke Pro atau Business untuk
+                  {plan === "Gratis" ? (
+                    <p className="type-support mt-3 tabular-nums text-muted">
+                      Paket Gratis tidak memiliki booster. Naik ke Pro atau Business untuk
                       menyorot acara atau memasang banner promosi.
                     </p>
                   ) : (
-                    <p className="mt-3 text-[11px] leading-5 text-muted">
+                    <p className="type-support mt-3 tabular-nums text-muted">
                       Booster pertama memakai kuota gratis paket. Setelah kuota habis, biaya
                       demo {formatIDR(BOOST.highlight)} untuk highlight atau{" "}
                       {formatIDR(BOOST.banner)} untuk banner disimulasikan.
@@ -900,14 +1100,14 @@ export default function OrganizerPage() {
 
                 <section
                   id="kyc"
-                  className="scroll-mt-28 rounded-[28px] border border-line bg-paper p-5 sm:p-6"
+                  className="scroll-mt-28 rounded-[16px] border border-line bg-paper p-5 sm:p-6"
                 >
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
+                      <p className="lx-eyebrow text-muted">
                         KYC & kepercayaan
                       </p>
-                      <h2 className="mt-1.5 text-xl font-extrabold tracking-[-0.02em] text-ink">
+                      <h2 className="type-h3 mt-1.5 tracking-[-0.02em] text-ink">
                         Status verifikasi
                       </h2>
                     </div>
@@ -936,7 +1136,29 @@ export default function OrganizerPage() {
                       </div>
                     ))}
                   </div>
-                  <p className="mt-4 text-[11px] leading-5 text-muted">
+                  <div className="mt-5 rounded-2xl border border-line bg-subtle p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="type-label text-ink">
+                        {payout.label}
+                      </p>
+                      <span className="rounded-full bg-secondary px-2.5 py-1 type-label uppercase tracking-[0.1em] text-accent">
+                        Level {activeOrganizer.trustLevel}
+                      </span>
+                    </div>
+                    <p className="type-support mt-2 tabular-nums text-muted">
+                      Syarat: {payout.requirement}. Tahap 1 H-2 {payout.stage1Percent}% dana
+                      bersih,{" "}
+                      {payout.stage1Cap === null
+                        ? "tanpa batas"
+                        : `maks. ${formatIDR(payout.stage1Cap)}`}
+                      . Tahap 2 H+2 setelah check-in QR dan tanpa sengketa terbuka.
+                    </p>
+                    <p className="type-support mt-2 text-accent">
+                      Langganan tidak membeli kepercayaan. Level diatur admin berdasarkan
+                      riwayat event, check-in, rating, dan sengketa.
+                    </p>
+                  </div>
+                  <p className="type-support mt-4 text-muted">
                     Status KYC dipakai sistem validasi otomatis. Organizer dengan KYC belum
                     terverifikasi akan membuat event berstatus Tertahan sampai admin memeriksa.
                   </p>

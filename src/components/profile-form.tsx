@@ -89,14 +89,14 @@ export function ProfileForm({ initialUser }: { initialUser: AuthUser }) {
         <div className="mx-auto max-w-[1040px] px-5 pb-20 pt-9 sm:px-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
+              <p className="lx-eyebrow text-muted">
                 Profil akun
               </p>
-              <h1 className="mt-2 font-display text-[48px] leading-[0.92] tracking-[-0.03em] text-ink sm:text-[58px]">
+              <h1 className="type-h1 mt-3 tracking-[-0.04em] text-ink">
                 Halo, {initialUser.name}.
               </h1>
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted">
-                <span className="rounded-full bg-primary px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-on-primary">
+              <div className="type-label mt-3 flex flex-wrap items-center gap-2 text-muted">
+                <span className="type-label rounded-full bg-primary px-3 py-1.5 uppercase tracking-[0.12em] text-on-primary">
                   {roleLabel}
                 </span>
                 <span>{initialUser.email}</span>
@@ -105,7 +105,7 @@ export function ProfileForm({ initialUser }: { initialUser: AuthUser }) {
             <button
               type="button"
               onClick={logout}
-              className="inline-flex h-11 w-fit items-center gap-2 rounded-full border border-line bg-paper px-4 text-xs font-bold text-danger-text transition-colors hover:bg-danger-soft"
+              className="type-action inline-flex h-11 w-fit items-center gap-2 rounded-full border border-line bg-paper px-4 text-danger-text transition-colors hover:bg-danger-soft"
             >
               <LogOut className="h-4 w-4" />
               Keluar
@@ -115,38 +115,38 @@ export function ProfileForm({ initialUser }: { initialUser: AuthUser }) {
           <div className="mt-8 grid gap-5 lg:grid-cols-[1.3fr_0.7fr]">
             <form
               onSubmit={handleSubmit}
-              className="rounded-[28px] border border-line bg-paper p-5 sm:p-7"
+              className="rounded-[16px] border border-line bg-paper p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-7"
             >
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
+                  <p className="lx-eyebrow text-muted">
                     Preferensi
                   </p>
-                  <h2 className="mt-1.5 text-xl font-extrabold tracking-[-0.02em] text-ink">
+                  <h2 className="type-h3 mt-2 tracking-[-0.02em] text-ink">
                     Nama dan minatmu
                   </h2>
                 </div>
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-secondary text-accent">
+                <span className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-line bg-subtle text-ink">
                   <UserRound className="h-5 w-5" />
                 </span>
               </div>
 
               <label className="mt-6 block">
-                <span className="text-xs font-bold text-ink">Nama</span>
+                <span className="type-label text-ink">Nama</span>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   autoComplete="name"
-                  className="mt-2 h-12 w-full rounded-2xl border border-field-border bg-field px-4 text-sm font-medium text-ink outline-none transition-colors placeholder:text-muted focus:border-primary"
+                  className="lx-input mt-2 h-12 px-4"
                 />
               </label>
 
               <div className="mt-5">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-xs font-bold text-ink">Minat kamu</p>
-                  <span className="text-[11px] font-semibold text-muted">
+                  <p className="type-label text-ink">Minat kamu</p>
+                  <span className="type-label text-muted">
                     Untuk rekomendasi acara
                   </span>
                 </div>
@@ -160,7 +160,7 @@ export function ProfileForm({ initialUser }: { initialUser: AuthUser }) {
                         onClick={() => toggleInterest(interest)}
                         aria-pressed={active}
                         className={cn(
-                          "inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition-colors",
+                          "type-action inline-flex items-center gap-1.5 rounded-full border px-3 py-2 transition-colors",
                           active
                             ? "border-primary bg-primary text-on-primary"
                             : "border-line bg-paper text-ink/75 hover:border-primary/40 hover:bg-secondary/50",
@@ -175,12 +175,12 @@ export function ProfileForm({ initialUser }: { initialUser: AuthUser }) {
               </div>
 
               {error ? (
-                <p className="mt-4 rounded-xl bg-danger-soft px-3.5 py-2.5 text-xs font-bold text-danger-text">
+                <p className="type-label mt-4 rounded-[8px] bg-danger-soft px-3.5 py-2.5 text-danger-text">
                   {error}
                 </p>
               ) : null}
               {message ? (
-                <p className="mt-4 flex items-center gap-2 rounded-xl bg-success-soft px-3.5 py-2.5 text-xs font-bold text-success-text">
+                <p className="type-label mt-4 flex items-center gap-2 rounded-[8px] bg-success-soft px-3.5 py-2.5 text-success-text">
                   <CheckCircle2 className="h-4 w-4" />
                   {message}
                 </p>
@@ -189,7 +189,7 @@ export function ProfileForm({ initialUser }: { initialUser: AuthUser }) {
               <button
                 type="submit"
                 disabled={saving}
-                className="mt-5 inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-sm font-bold text-on-primary shadow-sm transition-all hover:-translate-y-0.5 hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                className="lx-btn lx-btn-primary mt-6 h-12 px-5"
               >
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                 Simpan profil
@@ -197,22 +197,22 @@ export function ProfileForm({ initialUser }: { initialUser: AuthUser }) {
             </form>
 
             <aside className="space-y-4">
-              <section className="rounded-[28px] border border-line bg-paper p-5">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
+              <section className="rounded-[16px] border border-line bg-paper p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                <p className="lx-eyebrow text-muted">
                   Akses cepat
                 </p>
                 <div className="mt-4 space-y-2.5">
                   <Link
                     href="/tiket"
-                    className="flex h-11 items-center gap-2 rounded-2xl border border-line bg-paper px-4 text-xs font-bold text-ink transition-colors hover:bg-subtle"
+                    className="type-action flex h-11 items-center gap-2 rounded-full border border-line bg-paper px-4 text-ink transition-colors hover:bg-subtle"
                   >
-                    <Ticket className="h-4 w-4 text-accent" />
+                    <Ticket className="h-4 w-4 text-muted" />
                     Tiket saya
                   </Link>
                   {initialUser.role === "user" ? (
                     <Link
                       href="/organizer/daftar"
-                      className="flex h-11 items-center gap-2 rounded-2xl bg-secondary px-4 text-xs font-bold text-accent transition-colors hover:bg-primary-soft"
+                      className="type-action flex h-11 items-center gap-2 rounded-full bg-secondary px-4 text-ink transition-colors hover:bg-secondary-hover"
                     >
                       <UserRound className="h-4 w-4" />
                       Daftar jadi organizer
@@ -220,7 +220,7 @@ export function ProfileForm({ initialUser }: { initialUser: AuthUser }) {
                   ) : (
                     <Link
                       href={initialUser.role === "admin" ? "/admin" : "/organizer"}
-                      className="flex h-11 items-center gap-2 rounded-2xl bg-secondary px-4 text-xs font-bold text-accent transition-colors hover:bg-primary-soft"
+                      className="type-action flex h-11 items-center gap-2 rounded-full bg-secondary px-4 text-ink transition-colors hover:bg-secondary-hover"
                     >
                       <UserRound className="h-4 w-4" />
                       {initialUser.role === "admin" ? "Buka admin review" : "Buka dashboard organizer"}
@@ -228,7 +228,7 @@ export function ProfileForm({ initialUser }: { initialUser: AuthUser }) {
                   )}
                 </div>
               </section>
-              <p className="rounded-2xl bg-subtle p-4 text-[11px] leading-5 text-muted">
+              <p className="type-support rounded-[10px] bg-subtle p-4 text-muted">
                 Peran akun tidak dapat diubah dari halaman ini. Perubahan peran organizer hanya
                 lewat persetujuan admin, sedangkan admin hanya lewat seed server.
               </p>

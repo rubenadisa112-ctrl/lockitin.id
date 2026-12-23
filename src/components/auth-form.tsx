@@ -124,35 +124,34 @@ export function AuthForm({
     <>
       <SiteHeader />
       <main className="flex-1">
-        <section className="paper-noise relative overflow-hidden border-b border-line">
-          <div className="dot-grid absolute inset-x-0 bottom-0 h-48 opacity-40" />
-          <div className="relative mx-auto grid max-w-[1120px] gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:py-16">
+        <section className="relative overflow-hidden border-b border-line bg-cream">
+          <div className="relative mx-auto grid max-w-[1120px] gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16 lg:py-20">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
+              <p className="lx-eyebrow text-muted">
                 Akun lockitin
               </p>
-              <h1 className="mt-3 max-w-[480px] font-display text-[52px] leading-[0.92] tracking-[-0.03em] text-ink sm:text-[64px]">
+              <h1 className="type-h1 mt-4 max-w-[500px] tracking-[-0.04em] text-ink">
                 {mode === "login" ? "Masuk, lalu amankan kursimu." : "Daftar dan pilih minatmu."}
               </h1>
-              <p className="mt-5 max-w-[440px] text-sm leading-7 text-muted">
+              <p className="type-body mt-5 max-w-[460px] text-muted">
                 Pakai email dan kata sandi. Setelah masuk, kamu bisa menyimpan minat, checkout
                 dengan e-tiket, dan melihat tiket di satu tempat.
               </p>
-              <div className="mt-7 space-y-3 text-sm text-ink/80">
+              <div className="type-support mt-8 space-y-3.5 text-ink/80">
                 {[
                   "Kursi terkunci aman di server, bukan di browser.",
                   "E-tiket tersimpan di akunmu dan siap di-check-in.",
                   "Organizer mengelola event dari dashboard masing-masing.",
                 ].map((item) => (
-                  <p key={item} className="flex items-start gap-2">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" strokeWidth={3} />
+                  <p key={item} className="flex items-start gap-2.5">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-ink" strokeWidth={2.5} />
                     {item}
                   </p>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-[30px] border border-line bg-paper p-5 shadow-[0_28px_70px_-48px_rgba(61,48,43,0.55)] sm:p-7">
+            <div className="rounded-[16px] border border-line bg-paper p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_22px_48px_-34px_rgba(0,0,0,0.22)] sm:p-8">
               <div className="flex w-fit gap-1 rounded-full border border-line bg-subtle p-1">
                 {(
                   [
@@ -165,7 +164,7 @@ export function AuthForm({
                     type="button"
                     onClick={() => switchMode(item.id)}
                     className={cn(
-                      "h-9 rounded-full px-4 text-xs font-bold transition-colors",
+                      "type-action h-9 rounded-full px-4 transition-colors",
                       mode === item.id
                         ? "bg-primary text-on-primary"
                         : "text-muted hover:text-ink",
@@ -180,8 +179,8 @@ export function AuthForm({
                 <div className="grid gap-4">
                   {mode === "register" ? (
                     <label className="block">
-                      <span className="flex items-center gap-1.5 text-xs font-bold text-ink">
-                        <User className="h-3.5 w-3.5 text-accent" />
+                      <span className="type-label flex items-center gap-1.5 text-ink">
+                        <User className="h-3.5 w-3.5 text-muted" />
                         Nama
                       </span>
                       <input
@@ -191,13 +190,13 @@ export function AuthForm({
                         onChange={(event) => setName(event.target.value)}
                         placeholder="Contoh: Ayu Lestari"
                         autoComplete="name"
-                        className="mt-2 h-12 w-full rounded-2xl border border-field-border bg-field px-4 text-sm font-medium text-ink outline-none transition-colors placeholder:text-muted focus:border-primary"
+                        className="lx-input mt-2 h-12 px-4"
                       />
                     </label>
                   ) : null}
                   <label className="block">
-                    <span className="flex items-center gap-1.5 text-xs font-bold text-ink">
-                      <Mail className="h-3.5 w-3.5 text-accent" />
+                    <span className="type-label flex items-center gap-1.5 text-ink">
+                      <Mail className="h-3.5 w-3.5 text-muted" />
                       Email
                     </span>
                     <input
@@ -207,12 +206,12 @@ export function AuthForm({
                       onChange={(event) => setEmail(event.target.value)}
                       placeholder="nama@email.com"
                       autoComplete="email"
-                      className="mt-2 h-12 w-full rounded-2xl border border-field-border bg-field px-4 text-sm font-medium text-ink outline-none transition-colors placeholder:text-muted focus:border-primary"
+                      className="lx-input mt-2 h-12 px-4"
                     />
                   </label>
                   <label className="block">
-                    <span className="flex items-center gap-1.5 text-xs font-bold text-ink">
-                      <LockKeyhole className="h-3.5 w-3.5 text-accent" />
+                    <span className="type-label flex items-center gap-1.5 text-ink">
+                      <LockKeyhole className="h-3.5 w-3.5 text-muted" />
                       Kata sandi
                     </span>
                     <div className="relative mt-2">
@@ -224,7 +223,7 @@ export function AuthForm({
                         onChange={(event) => setPassword(event.target.value)}
                         placeholder={mode === "register" ? "Minimal 8 karakter" : "Kata sandi kamu"}
                         autoComplete={mode === "login" ? "current-password" : "new-password"}
-                        className="h-12 w-full rounded-2xl border border-field-border bg-field px-4 pr-12 text-sm font-medium text-ink outline-none transition-colors placeholder:text-muted focus:border-primary"
+                        className="lx-input h-12 px-4 pr-12"
                       />
                       <button
                         type="button"
@@ -241,8 +240,8 @@ export function AuthForm({
                 {mode === "register" ? (
                   <div className="mt-5">
                     <div className="flex items-center justify-between gap-3">
-                      <p className="text-xs font-bold text-ink">Minat kamu</p>
-                      <span className="text-[11px] font-semibold text-muted">
+                      <p className="type-label text-ink">Minat kamu</p>
+                      <span className="type-label text-muted">
                         Boleh pilih lebih dari satu
                       </span>
                     </div>
@@ -256,7 +255,7 @@ export function AuthForm({
                             onClick={() => toggleInterest(interest)}
                             aria-pressed={active}
                             className={cn(
-                              "inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition-colors",
+                              "type-action inline-flex items-center gap-1.5 rounded-full border px-3 py-2 transition-colors",
                               active
                                 ? "border-primary bg-primary text-on-primary"
                                 : "border-line bg-paper text-ink/75 hover:border-primary/40 hover:bg-secondary/50",
@@ -272,12 +271,12 @@ export function AuthForm({
                 ) : null}
 
                 {error ? (
-                  <p className="mt-4 rounded-xl bg-danger-soft px-3.5 py-2.5 text-xs font-bold text-danger-text">
+                  <p className="type-label mt-4 rounded-[8px] bg-danger-soft px-3.5 py-2.5 text-danger-text">
                     {error}
                   </p>
                 ) : null}
                 {info ? (
-                  <p className="mt-4 rounded-xl bg-secondary px-3.5 py-2.5 text-xs font-bold text-accent">
+                  <p className="type-label mt-4 rounded-[8px] bg-[#c1fbd4] px-3.5 py-2.5 text-[#0a5c2b]">
                     {info}
                   </p>
                 ) : null}
@@ -285,7 +284,7 @@ export function AuthForm({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-sm font-bold text-on-primary shadow-sm transition-all hover:-translate-y-0.5 hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                  className="lx-btn lx-btn-primary mt-6 h-12 w-full px-5"
                 >
                   {loading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -297,7 +296,7 @@ export function AuthForm({
                 </button>
               </form>
 
-              <p className="mt-4 text-center text-[11px] leading-5 text-muted">
+              <p className="type-support mt-4 text-center text-muted">
                 Ingin jadi organizer?{" "}
                 <Link href="/organizer/daftar" className="font-bold text-accent underline">
                   Buka pendaftaran organizer

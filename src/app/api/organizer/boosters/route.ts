@@ -71,9 +71,9 @@ export async function POST(request: Request) {
     if (event.status !== "live") {
       return NextResponse.json({ error: "Pilih acara yang sedang tayang." }, { status: 409 });
     }
-    if (organizer.plan === "Starter") {
+    if (organizer.plan === "Gratis") {
       return NextResponse.json(
-        { error: "Paket Starter tidak bisa memasang iklan. Upgrade ke Pro atau Business." },
+        { error: "Paket Gratis tidak bisa memasang iklan. Upgrade ke Pro atau Business." },
         { status: 403 },
       );
     }

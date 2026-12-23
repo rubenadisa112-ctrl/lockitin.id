@@ -53,6 +53,7 @@ export const organizers: Organizer[] = [
     handle: "@dapurpasar",
     plan: "Pro",
     kycStatus: "verified",
+    trustLevel: 2,
   },
   {
     id: "org-ruang-reka",
@@ -60,6 +61,7 @@ export const organizers: Organizer[] = [
     handle: "@ruangreka",
     plan: "Pro",
     kycStatus: "verified",
+    trustLevel: 2,
   },
   {
     id: "org-studio-tanah",
@@ -67,6 +69,7 @@ export const organizers: Organizer[] = [
     handle: "@studiotanah",
     plan: "Pro",
     kycStatus: "verified",
+    trustLevel: 2,
   },
   {
     id: "org-kedai-manik",
@@ -74,6 +77,7 @@ export const organizers: Organizer[] = [
     handle: "@kedaimanik",
     plan: "Pro",
     kycStatus: "verified",
+    trustLevel: 2,
   },
   {
     id: "org-studio-tropis",
@@ -81,6 +85,7 @@ export const organizers: Organizer[] = [
     handle: "@studiotropis",
     plan: "Pro",
     kycStatus: "verified",
+    trustLevel: 2,
   },
   {
     id: "org-bali-funk",
@@ -88,6 +93,7 @@ export const organizers: Organizer[] = [
     handle: "@balifunkarchive",
     plan: "Pro",
     kycStatus: "verified",
+    trustLevel: 2,
   },
   {
     id: "org-sanur-wellness",
@@ -95,6 +101,7 @@ export const organizers: Organizer[] = [
     handle: "@sanurwellness",
     plan: "Pro",
     kycStatus: "verified",
+    trustLevel: 2,
   },
   {
     id: "org-canggu-design",
@@ -102,6 +109,7 @@ export const organizers: Organizer[] = [
     handle: "@canggudesign",
     plan: "Pro",
     kycStatus: "verified",
+    trustLevel: 2,
   },
   {
     id: "org-ubud-artisan",
@@ -109,6 +117,7 @@ export const organizers: Organizer[] = [
     handle: "@ubudartisan",
     plan: "Pro",
     kycStatus: "verified",
+    trustLevel: 2,
   },
   {
     id: "org-renon-coffee",
@@ -116,6 +125,7 @@ export const organizers: Organizer[] = [
     handle: "@renoncoffee",
     plan: "Pro",
     kycStatus: "verified",
+    trustLevel: 2,
   },
   {
     id: "org-canggu-builders",
@@ -123,6 +133,7 @@ export const organizers: Organizer[] = [
     handle: "@canggubuilders",
     plan: "Business",
     kycStatus: "verified",
+    trustLevel: 3,
   },
   {
     id: "org-bali-film",
@@ -130,6 +141,7 @@ export const organizers: Organizer[] = [
     handle: "@balifilmclub",
     plan: "Business",
     kycStatus: "verified",
+    trustLevel: 3,
   },
   {
     id: "org-ubud-creators",
@@ -137,6 +149,7 @@ export const organizers: Organizer[] = [
     handle: "@ubudcreators",
     plan: "Business",
     kycStatus: "verified",
+    trustLevel: 3,
   },
   {
     id: "org-seminyak-hospitality",
@@ -144,6 +157,7 @@ export const organizers: Organizer[] = [
     handle: "@seminyakhospitality",
     plan: "Business",
     kycStatus: "verified",
+    trustLevel: 3,
   },
   {
     id: "org-denpasar-creative",
@@ -151,27 +165,31 @@ export const organizers: Organizer[] = [
     handle: "@denpasarcreative",
     plan: "Business",
     kycStatus: "verified",
+    trustLevel: 3,
   },
   {
     id: "org-pagi-club",
     name: "Pagi Club",
     handle: "@pagi.club",
-    plan: "Starter",
+    plan: "Gratis",
     kycStatus: "verified",
+    trustLevel: 1,
   },
   {
     id: "org-sanur-run",
     name: "Sanur Run Crew",
     handle: "@sanurruncrew",
-    plan: "Starter",
+    plan: "Gratis",
     kycStatus: "verified",
+    trustLevel: 1,
   },
   {
     id: "org-ubud-trail",
     name: "Ubud Trail Collective",
     handle: "@ubudtrail",
-    plan: "Starter",
+    plan: "Gratis",
     kycStatus: "pending",
+    trustLevel: 0,
   },
 ];
 
@@ -238,7 +256,7 @@ const eventSeeds: EventSeed[] = [
     goodToKnow: [
       "Datang 15 menit lebih awal untuk registrasi.",
       "Bawa baju ganti dan jaket tipis.",
-      "Bisa refund penuh hingga H-2.",
+      "Bisa refund penuh hingga 7 hari sebelum acara.",
     ],
     featured: true,
     badge: "Paling dicari",
@@ -325,7 +343,7 @@ const eventSeeds: EventSeed[] = [
     goodToKnow: [
       "Bawa satu pertanyaan nyata tentang bisnismu.",
       "Tidak ada presentasi atau pitch deck.",
-      "Refund penuh hingga H-2.",
+      "Refund penuh hingga 7 hari sebelum acara.",
     ],
     badge: "Kursi terbatas",
   },
@@ -493,7 +511,7 @@ const eventSeeds: EventSeed[] = [
     goodToKnow: [
       "Wajib bawa laptop dan charger.",
       "Bukan kelas teori, 70% praktik.",
-      "Refund penuh hingga H-2.",
+      "Refund penuh hingga 7 hari sebelum acara.",
     ],
     badge: "Bawa laptop",
   },
@@ -576,7 +594,7 @@ const eventSeeds: EventSeed[] = [
     goodToKnow: [
       "Datang tepat waktu karena belanja pasar dimulai pagi.",
       "Bawa tas kain untuk belanja.",
-      "Bisa refund penuh hingga H-2.",
+      "Bisa refund penuh hingga 7 hari sebelum acara.",
     ],
     badge: "Baru",
   },
@@ -659,7 +677,7 @@ const eventSeeds: EventSeed[] = [
     goodToKnow: [
       "Datang sendiri tetap nyaman.",
       "Kabari alergi makanan saat memesan.",
-      "Bisa refund penuh hingga H-2.",
+      "Bisa refund penuh hingga 7 hari sebelum acara.",
     ],
   },
   {

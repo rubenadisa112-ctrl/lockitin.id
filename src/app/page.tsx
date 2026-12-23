@@ -4,10 +4,13 @@ import {
   ArrowRight,
   ArrowUpRight,
   BadgeCheck,
+  Bell,
   CalendarCheck,
+  Check,
   ChevronRight,
   CircleDollarSign,
-  Clock3,
+  Download,
+  LifeBuoy,
   LockKeyhole,
   QrCode,
   ScanLine,
@@ -16,11 +19,12 @@ import {
   WalletCards,
 } from "lucide-react";
 import { DiscoverClient } from "@/components/discover-client";
-import { HeroSearch } from "@/components/hero-search";
 import { HomeBanner } from "@/components/home-banner";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getAppData } from "@/lib/db";
+import { TRUST_LEVELS } from "@/lib/payouts";
+import { PLANS, SERVICE_FEE_PER_TICKET, formatPlanRate, planOrder } from "@/lib/plans";
 import {
   formatEventDate,
   formatIDR,
@@ -45,197 +49,121 @@ export default async function Home({ searchParams }: HomeProps) {
   const featuredEvents = events.filter(
     (event) => event.status === "live" && event.featured,
   );
-  const heroEvent = featuredEvents[0] ?? events.find((event) => event.status === "live");
+  const liveEvents = events.filter((event) => event.status === "live");
+  const heroEvent = featuredEvents[0] ?? liveEvents[0] ?? events[0];
   const remaining = getRemaining(heroEvent);
+  const storyImage =
+    liveEvents.find((event) => event.id !== heroEvent.id) ?? heroEvent;
+  const organizerImage =
+    liveEvents.find(
+      (event) => event.id !== heroEvent.id && event.id !== storyImage.id,
+    ) ?? storyImage;
+  const closingImage =
+    liveEvents.find(
+      (event) =>
+        event.id !== heroEvent.id &&
+        event.id !== storyImage.id &&
+        event.id !== organizerImage.id,
+    ) ?? organizerImage;
 
   return (
     <>
       <SiteHeader />
       <main className="flex-1">
-        <section className="paper-noise relative overflow-hidden border-b border-line">
-          <div className="dot-grid absolute inset-x-0 bottom-0 h-56 opacity-50 [mask-image:linear-gradient(to_top,black,transparent)]" />
-          <div className="relative mx-auto grid max-w-[1240px] items-center gap-14 px-5 pb-16 pt-12 sm:px-8 lg:grid-cols-[1.04fr_0.96fr] lg:pb-20 lg:pt-16">
-            <div className="animate-rise-in">
-              <div className="inline-flex items-center gap-2 rounded-full border border-line bg-paper/85 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.13em] text-accent shadow-sm backdrop-blur">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
-                </span>
-                Bali · 20–35 kursi per event
-              </div>
+        <section className="relative bg-night px-3 pt-3 sm:px-5 sm:pt-5">
+          <div className="relative mx-auto min-h-[700px] max-w-[1360px] overflow-hidden rounded-[24px] border border-white/10 bg-paper sm:min-h-[760px] sm:rounded-[32px] lg:min-h-[790px]">
+            <Image
+              src={heroEvent.image}
+              alt={heroEvent.imageAlt}
+              fill
+              preload
+              sizes="(max-width: 1440px) 100vw, 1360px"
+              className="object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/50 to-black/20" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/15 to-black/55" />
 
-              <h1 className="mt-6 max-w-[660px] font-display text-[58px] leading-[0.9] tracking-[-0.035em] text-ink sm:text-[76px] lg:text-[88px]">
-                Ketemu orang baru.
-                <br />
-                <span className="relative inline-block italic text-accent">
-                  Tanpa drama.
-                  <svg
-                    viewBox="0 0 380 18"
-                    className="absolute -bottom-2 left-0 h-3 w-full text-accent"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M4 11.5C75 4.5 146 3.5 214 7.5C273 11 320 10.5 376 5.5"
-                      stroke="currentColor"
-                      strokeWidth="5"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </span>
-              </h1>
+            <p
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-[112px] select-none text-center font-head text-[4rem] font-semibold uppercase leading-[0.8] tracking-[-0.07em] text-white/[0.11] sm:top-[120px] sm:text-[8rem] lg:text-[12rem] xl:text-[16rem]"
+            >
+              Lockitin
+            </p>
 
-              <p className="mt-8 max-w-[500px] text-[17px] leading-8 text-muted">
-                Kelas masak, lari pagi, film club, sampai sarapan founder di Denpasar, Renon,
-                Sanur, Canggu, dan Ubud. Masuk, pilih minat, biar acara yang cocok yang datang
-                ke kamu.
-              </p>
+            <div className="relative flex min-h-[700px] flex-col p-5 pb-6 pt-28 sm:min-h-[760px] sm:p-8 sm:pt-32 lg:min-h-[790px] lg:p-12 lg:pt-36">
+              <div className="mt-auto grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_250px]">
+                <div className="max-w-[760px] animate-rise-in">
+                  <p className="lx-eyebrow text-white/65">Micro-events di Bali</p>
+                  <h1 className="type-hero mt-4 tracking-[-0.045em] text-white">
+                    Ketemu orang baru.
+                    <br />
+                    Tanpa drama.
+                  </h1>
+                  <p className="type-body mt-6 max-w-[540px] text-white/70">
+                    Kelas masak, lari pagi, film club, sampai sarapan founder di Denpasar,
+                    Renon, Sanur, Canggu, dan Ubud. Masuk, pilih minat, biar acara yang cocok
+                    yang datang ke kamu.
+                  </p>
 
-              <HeroSearch />
-
-              <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-muted">
-                <span className="font-semibold text-ink/70">Lagi dicari:</span>
-                <Link
-                  href="/?category=Wellness#discover"
-                  className="rounded-full bg-paper px-2.5 py-1 font-semibold text-accent transition-colors hover:bg-secondary"
-                >
-                  yoga pagi
-                </Link>
-                <Link
-                  href="/?category=Live+cooking#discover"
-                  className="rounded-full bg-paper px-2.5 py-1 font-semibold text-accent transition-colors hover:bg-secondary"
-                >
-                  live cooking
-                </Link>
-                <Link
-                  href="/?category=Seni+%26+Budaya#discover"
-                  className="rounded-full bg-paper px-2.5 py-1 font-semibold text-accent transition-colors hover:bg-secondary"
-                >
-                  clay date
-                </Link>
-                <Link
-                  href="/?category=Musik#discover"
-                  className="rounded-full bg-paper px-2.5 py-1 font-semibold text-accent transition-colors hover:bg-secondary"
-                >
-                  vinyl night
-                </Link>
-              </div>
-
-              <div className="mt-9 flex flex-wrap items-center gap-4">
-                <div className="flex -space-x-2">
-                  {[
-                    { initials: "AR", color: "#A45D45" },
-                    { initials: "DW", color: "#8C4F3A" },
-                    { initials: "NP", color: "#7F3F2E" },
-                    { initials: "KS", color: "#3D302B" },
-                  ].map((person) => (
-                    <span
-                      key={person.initials}
-                      className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-cream text-[10px] font-extrabold text-on-inverse"
-                      style={{ backgroundColor: person.color }}
+                  <div className="mt-8 flex flex-wrap items-center gap-3">
+                    <Link
+                      href="#discover"
+                      className="lx-btn lx-btn-white h-12 px-5"
                     >
-                      {person.initials}
-                    </span>
-                  ))}
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-cream bg-inverse text-[10px] font-extrabold text-on-inverse">
-                    +1k
-                  </span>
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-ink">1.200+ orang Bali udah lockitin</p>
-                  <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted">
-                    <BadgeCheck className="h-3.5 w-3.5 text-accent" />
-                    Host terverifikasi, kursi real-time
+                      Jelajahi event
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      href={`/events/${heroEvent.slug}`}
+                      className="lx-btn lx-btn-outline-white h-12 px-5"
+                    >
+                      Lihat event unggulan
+                      <ArrowUpRight className="h-4 w-4" />
+                    </Link>
+                  </div>
+
+                  <p className="type-label mt-5 flex items-center gap-2 text-white/60">
+                    <BadgeCheck className="h-4 w-4" />
+                    Host terverifikasi, kursi real-time, tanpa transfer manual.
                   </p>
                 </div>
-              </div>
-            </div>
 
-            <div className="relative mx-auto w-full max-w-[520px] animate-rise-in lg:max-w-none">
-              <div className="relative ml-auto w-[88%] rotate-[2.5deg] rounded-[32px] border border-line bg-paper p-3 shadow-[0_30px_70px_-40px_rgba(61,48,43,0.5)] sm:w-[84%]">
-                <div className="relative aspect-[4/5] overflow-hidden rounded-[24px]">
-                  <Image
-                    src={heroEvent.image}
-                    alt={heroEvent.imageAlt}
-                    fill
-                    preload
-                    sizes="(max-width: 1024px) 80vw, 430px"
-                    className="object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-inverse/85 via-inverse/10 to-transparent" />
-                  <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
-                    <span className="rounded-full bg-paper/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-ink backdrop-blur">
-                      {heroEvent.badge}
-                    </span>
-                    <span className="rounded-full bg-primary px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-on-primary">
-                      {heroEvent.category}
-                    </span>
-                  </div>
-                  <div className="absolute inset-x-4 bottom-4 text-on-inverse">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-on-inverse/75">
-                      {heroEvent.area} · {formatEventDate(heroEvent.date)}
-                    </p>
-                    <h2 className="mt-1.5 font-display text-[34px] leading-[0.95]">
-                      {heroEvent.title}
-                    </h2>
-                    <div className="mt-4 flex items-center justify-between gap-3">
-                      <div>
-                        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-on-inverse/65">
-                          Mulai dari
-                        </p>
-                        <p className="text-lg font-extrabold">{formatIDR(heroEvent.price)}</p>
-                      </div>
-                      <Link
-                        href={`/events/${heroEvent.slug}`}
-                        className="inline-flex h-10 items-center gap-1.5 rounded-full bg-paper px-4 text-xs font-bold text-ink transition-transform hover:-translate-y-0.5"
-                      >
-                        Lihat event
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </Link>
+                <div className="hidden flex-col gap-3 lg:flex">
+                  {[
+                    { value: "20–35", label: "kursi per micro-event" },
+                    { value: "Rp 1.500", label: "biaya layanan flat" },
+                    { value: "5 menit", label: "seat lock sebelum bayar" },
+                  ].map((stat) => (
+                    <div
+                      key={stat.label}
+                      className="rounded-[16px] border border-white/15 bg-black/35 p-4 backdrop-blur-md"
+                    >
+                      <p className="font-body text-[1.75rem] font-bold leading-[1.2] tracking-[-0.03em] tabular-nums text-white">
+                        {stat.value}
+                      </p>
+                      <p className="type-label mt-2 text-white/60">{stat.label}</p>
                     </div>
-                  </div>
+                  ))}
                 </div>
               </div>
 
-              <div className="animate-float-soft absolute -left-1 bottom-20 w-[210px] rounded-2xl border border-line bg-paper p-3.5 shadow-[0_20px_45px_-25px_rgba(61,48,43,0.4)] sm:-left-5">
-                <div className="flex items-center justify-between">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary-soft text-accent">
-                    <LockKeyhole className="h-4 w-4" />
-                  </span>
-                  <span className="rounded-full bg-subtle px-2 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-accent">
-                    Live lock
-                  </span>
-                </div>
-                <p className="mt-2.5 text-xs font-bold text-ink">Kursi terkunci 04:58</p>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-subtle">
-                  <div className="h-full w-[72%] rounded-full bg-primary" />
-                </div>
-                <p className="mt-2 text-[10px] leading-4 text-muted">
-                  Sisa {remaining} dari {heroEvent.capacity} kursi
-                </p>
-              </div>
-
-              <div className="absolute -right-1 top-8 hidden w-[190px] rounded-2xl border border-line bg-paper p-3.5 shadow-[0_20px_45px_-25px_rgba(61,48,43,0.4)] sm:block">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-secondary text-accent">
-                    <ShieldCheck className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <p className="text-[11px] font-extrabold text-ink">Zero double-book</p>
-                    <p className="text-[9px] text-muted">Kursi dikunci otomatis</p>
-                  </div>
-                </div>
+              <div className="type-label mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4 uppercase tabular-nums tracking-[0.16em] text-white/55">
+                <span>Lockitin · sejak 2024</span>
+                <span>
+                  {heroEvent.area} · {formatEventDate(heroEvent.date)} · sisa {remaining}{" "}
+                  kursi
+                </span>
               </div>
             </div>
           </div>
         </section>
 
-        <section className="border-b border-line bg-paper">
-          <div className="mx-auto grid max-w-[1240px] grid-cols-2 gap-x-4 gap-y-6 px-5 py-8 sm:px-8 lg:grid-cols-4">
+        <section className="border-b border-line bg-cream">
+          <div className="mx-auto grid max-w-[1320px] grid-cols-2 gap-x-4 gap-y-7 px-5 py-9 sm:px-8 lg:grid-cols-4 lg:py-10">
             {[
               { value: "9", label: "Kategori minat untuk personalisasi" },
-              { value: "20–35", label: "Kursi per micro-event aktif" },
-              { value: "Rp 0", label: "Biaya tambahan untuk pembeli" },
+              { value: "5", label: "Area: Denpasar, Renon, Sanur, Canggu, Ubud" },
+              { value: "1.200+", label: "Orang Bali sudah lockitin" },
               { value: "5 menit", label: "Seat lock sebelum bayar" },
             ].map((stat, index) => (
               <div
@@ -246,10 +174,10 @@ export default async function Home({ searchParams }: HomeProps) {
                     : "lg:pr-4"
                 }
               >
-                <p className="font-display text-[36px] leading-none tracking-[-0.03em] text-ink sm:text-[44px]">
+                <p className="font-body text-[1.75rem] font-bold leading-[1.2] tracking-[-0.03em] tabular-nums text-ink">
                   {stat.value}
                 </p>
-                <p className="mt-2 max-w-[150px] text-xs font-medium leading-5 text-muted">
+                <p className="type-label mt-2 max-w-[190px] text-muted">
                   {stat.label}
                 </p>
               </div>
@@ -257,34 +185,70 @@ export default async function Home({ searchParams }: HomeProps) {
           </div>
         </section>
 
-        <HomeBanner />
-
-        <section className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 sm:py-20">
-          <DiscoverClient
-            initialQuery={query}
-            initialArea={area}
-            initialCategory={category}
-          />
+        <section
+          id="discover"
+          data-track="light"
+          className="scroll-mt-20 border-b border-line bg-cream text-ink"
+        >
+          <div className="mx-auto max-w-[1320px] px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
+            <DiscoverClient
+              initialQuery={query}
+              initialArea={area}
+              initialCategory={category}
+            />
+          </div>
         </section>
 
-        <section id="how-it-works" className="scroll-mt-20 bg-inverse text-on-inverse">
-          <div className="mx-auto max-w-[1240px] px-5 py-16 sm:px-8 sm:py-20">
-            <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
+        <section
+          id="how-it-works"
+          className="scroll-mt-20 border-b border-line bg-cream"
+        >
+          <div className="mx-auto max-w-[1320px] px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
+            <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:gap-14">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-on-inverse-accent">
-                  Cara kerja
-                </p>
-                <h2 className="mt-3 max-w-[440px] font-display text-[44px] leading-[0.95] tracking-[-0.02em] sm:text-[56px]">
+                <p className="lx-eyebrow text-muted">Cara kerja</p>
+                <h2 className="type-h2 mt-4 max-w-[560px] tracking-[-0.04em] text-ink">
                   Dari scroll ke ketemu, cuma tiga langkah.
                 </h2>
+                <p className="type-body mt-5 max-w-[520px] text-muted">
+                  Kami menghilangkan bagian paling melelahkan dari mencari komunitas: DM yang
+                  tidak dibalas, transfer manual, dan kursi yang ternyata sudah penuh.
+                </p>
+                <Link
+                  href="#discover"
+                  className="lx-btn lx-btn-outline mt-7 h-11 px-5"
+                >
+                  Lihat semua event
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
               </div>
-              <p className="max-w-[520px] text-[15px] leading-7 text-on-inverse/70 lg:justify-self-end">
-                Kami menghilangkan bagian paling melelahkan dari mencari komunitas: DM yang
-                tidak dibalas, transfer manual, dan kursi yang ternyata sudah penuh.
-              </p>
+
+              <figure className="relative overflow-hidden rounded-[24px] border border-line bg-paper">
+                <div className="relative aspect-[5/4]">
+                  <Image
+                    src={storyImage.image}
+                    alt={storyImage.imageAlt}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 620px"
+                    className="object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                </div>
+                <figcaption className="absolute bottom-5 left-5 w-[172px] rounded-[16px] border border-white/20 bg-white p-4 text-black shadow-[0_18px_40px_-20px_rgba(0,0,0,0.55)]">
+                  <p className="type-label uppercase tracking-[0.14em] text-black/50">
+                    Alur singkat
+                  </p>
+                  <p className="font-body mt-1 text-[1.75rem] font-bold leading-[1.2] tracking-[-0.03em] tabular-nums text-black">
+                    01—03
+                  </p>
+                  <p className="type-label mt-2 text-black/60">
+                    Pilih event, amankan kursi, lalu check-in QR di lokasi.
+                  </p>
+                </figcaption>
+              </figure>
             </div>
 
-            <div className="mt-12 grid gap-4 md:grid-cols-3">
+            <div className="mt-10 grid gap-4 md:grid-cols-3">
               {[
                 {
                   number: "01",
@@ -309,36 +273,40 @@ export default async function Home({ searchParams }: HomeProps) {
                 return (
                   <div
                     key={step.number}
-                    className="rounded-[26px] border border-on-inverse/15 bg-on-inverse/[0.06] p-6 transition-colors hover:bg-on-inverse/[0.1]"
+                    className="rounded-[16px] border border-line bg-paper p-5 sm:p-6"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-display text-[38px] leading-none text-on-inverse/40">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-subtle text-ink">
+                        <Icon className="h-4.5 w-4.5" strokeWidth={1.5} />
+                      </span>
+                      <span className="type-label font-body tabular-nums tracking-[0.16em] text-muted">
                         {step.number}
                       </span>
-                      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-on-inverse/10 text-on-inverse-accent">
-                        <Icon className="h-5 w-5" />
-                      </span>
                     </div>
-                    <h3 className="mt-8 text-xl font-extrabold tracking-[-0.02em] text-on-inverse">
+                    <h3 className="type-h3 mt-6 tracking-[-0.02em] text-ink">
                       {step.title}
                     </h3>
-                    <p className="mt-2.5 text-sm leading-6 text-on-inverse/65">{step.body}</p>
+                    <p className="type-support mt-2 text-muted">{step.body}</p>
                   </div>
                 );
               })}
             </div>
 
-            <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-[24px] bg-primary-soft px-5 py-5 text-ink sm:flex-row sm:items-center sm:px-7">
+            <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-[16px] border border-line bg-paper p-5 sm:flex-row sm:items-center sm:p-6">
               <div className="flex items-start gap-3">
-                <WalletCards className="mt-0.5 h-5 w-5 shrink-0" />
-                <p className="text-sm font-bold leading-6">
-                  Pembeli cukup membayar harga tiket. Biaya platform dipotong dari payout
-                  organizer: Starter 6%, Pro 4%, atau Business 2,5% dengan minimum sesuai paket.
+                <WalletCards
+                  className="mt-0.5 h-5 w-5 shrink-0 text-shade-300"
+                  strokeWidth={1.5}
+                />
+                <p className="type-support max-w-[760px] text-shade-300">
+                  Pembeli membayar harga tiket ditambah biaya layanan flat Rp1.500 per tiket
+                  berbayar. Komisi platform dipotong dari payout organizer: Gratis 3%, Pro 1%,
+                  atau Business 0%, tanpa biaya minimum.
                 </p>
               </div>
               <Link
                 href="/organizer#paket"
-                className="inline-flex shrink-0 items-center gap-1.5 text-sm font-extrabold underline decoration-2 underline-offset-4"
+                className="lx-btn lx-btn-outline h-11 shrink-0 px-5"
               >
                 Lihat paket organizer
                 <ArrowRight className="h-4 w-4" />
@@ -347,163 +315,338 @@ export default async function Home({ searchParams }: HomeProps) {
           </div>
         </section>
 
-        <section className="border-b border-line bg-paper">
-          <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[0.95fr_1.05fr]">
-            <div className="relative order-2 lg:order-1">
-              <div className="relative aspect-[5/4] overflow-hidden rounded-[30px] border border-line shadow-[0_26px_65px_-42px_rgba(61,48,43,0.5)]">
-                <Image
-                  src={events[1].image}
-                  alt={events[1].imageAlt}
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 520px"
-                  className="object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-inverse/70 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 rounded-2xl bg-paper/95 p-4 backdrop-blur">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
-                        Payout berikutnya · H-2
-                      </p>
-                      <p className="mt-1 text-xl font-extrabold text-ink">Rp 1.750.000</p>
-                    </div>
-                    <span className="rounded-full bg-secondary px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-accent">
-                      50% milestone
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div className="absolute -right-2 -top-5 hidden w-[190px] rounded-2xl border border-line bg-paper p-3.5 shadow-lg sm:block">
-                <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-muted">
-                  Check-in rate
+        <HomeBanner />
+
+        <section id="organizer" className="scroll-mt-20 border-b border-line bg-cream">
+          <div className="mx-auto max-w-[1320px] px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
+            <div className="grid items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-14">
+              <div>
+                <p className="lx-eyebrow text-muted">Untuk organizer</p>
+                <h2 className="type-h2 mt-4 max-w-[560px] tracking-[-0.04em] text-ink">
+                  Fokus bikin acara. Rekap biar sistem yang urus.
+                </h2>
+                <p className="type-body mt-5 max-w-[540px] text-muted">
+                  Mulai dari paket gratis, lalu naik saat komunitasmu tumbuh. Komisi transparan
+                  dipotong dari tiket, biaya layanan pembeli tetap flat Rp1.500 per tiket
+                  berbayar, dan pencairan mengikuti level kepercayaan—bukan paket langganan.
                 </p>
-                <div className="mt-1.5 flex items-end gap-2">
-                  <span className="font-display text-[38px] leading-none text-accent">92%</span>
-                  <span className="mb-1 text-[10px] font-bold text-accent">+12%</span>
+
+                <div className="mt-8 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+                  {[
+                    {
+                      icon: CircleDollarSign,
+                      title: "Komisi sesuai paket",
+                      body: "Gratis 3%, Pro 1%, Business 0% tanpa biaya minimum. Pembeli membayar biaya layanan flat Rp1.500 per tiket berbayar; event gratis dan tiket refund bebas biaya.",
+                    },
+                    {
+                      icon: CalendarCheck,
+                      title: "Highlight & banner",
+                      body: "Paket Gratis tanpa booster. Pro dapat 1 highlight gratis per bulan; Business dapat 2 highlight, 1 banner, dan target minat tambahan untuk iklan.",
+                    },
+                    {
+                      icon: Bell,
+                      title: "Pengingat otomatis ke peserta",
+                      body: "Pro dan Business bisa mengirim pengingat peserta dari dashboard agar tingkat kehadiran tetap tinggi.",
+                    },
+                    {
+                      icon: Download,
+                      title: "Ekspor laporan",
+                      body: "Paket Business dapat mengunduh rekap penjualan dan check-in untuk evaluasi acara.",
+                    },
+                    {
+                      icon: LifeBuoy,
+                      title: "Bantuan prioritas",
+                      body: "Organizer Business mendapat penanda bantuan prioritas untuk kebutuhan operasional acara.",
+                    },
+                    {
+                      icon: QrCode,
+                      title: "Check-in QR otomatis",
+                      body: "Scan e-tiket peserta untuk mencatat kehadiran dan membuka Tahap 2 di H+2.",
+                    },
+                  ].map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <div key={item.title}>
+                        <div className="flex items-center gap-2.5">
+                          <Icon className="h-4 w-4 text-shade-300" strokeWidth={1.5} />
+                          <h3 className="type-h3 text-ink">{item.title}</h3>
+                        </div>
+                        <p className="type-support mt-2 text-muted">{item.body}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-9 flex flex-wrap gap-3">
+                  <Link
+                    href="/organizer/new"
+                    className="lx-btn lx-btn-primary h-12 px-5"
+                  >
+                    Jadi organizer
+                    <ArrowUpRight className="h-4 w-4" />
+                  </Link>
+                  <Link
+                    href="/organizer"
+                    className="lx-btn lx-btn-outline h-12 px-5"
+                  >
+                    Lihat dashboard demo
+                    <ChevronRight className="h-4 w-4" />
+                  </Link>
                 </div>
               </div>
+
+              <figure className="relative overflow-hidden rounded-[24px] border border-line bg-paper">
+                <div className="relative aspect-[5/4]">
+                  <Image
+                    src={organizerImage.image}
+                    alt={organizerImage.imageAlt}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 620px"
+                    className="object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+                </div>
+                <figcaption className="absolute bottom-5 left-5 w-[208px] rounded-[16px] border border-white/20 bg-white p-4 text-black shadow-[0_18px_40px_-20px_rgba(0,0,0,0.55)]">
+                  <p className="type-label uppercase tracking-[0.14em] text-black/50">
+                    Payout organizer
+                  </p>
+                  <p className="font-body mt-1 text-[1.75rem] font-bold leading-[1.2] tracking-[-0.03em] tabular-nums text-black">
+                    H-2 / H+2
+                  </p>
+                  <p className="type-label mt-2 text-black/60">
+                    Tahap 1 sesuai level kepercayaan. Tahap 2 setelah check-in QR.
+                  </p>
+                </figcaption>
+                <div className="type-label absolute right-5 top-5 flex items-center gap-2 rounded-full border border-white/20 bg-black/45 px-3 py-1.5 uppercase tracking-[0.12em] text-white backdrop-blur-md">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Check-in QR
+                </div>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <section id="paket" className="scroll-mt-20 border-b border-line bg-cream">
+          <div className="mx-auto max-w-[1320px] px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
+            <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
+              <div>
+                <p className="lx-eyebrow text-muted">Paket & kepercayaan</p>
+                <h2 className="type-h2 mt-4 max-w-[560px] tracking-[-0.04em] text-ink">
+                  Tiga paket, satu skala kepercayaan yang tidak bisa dibeli.
+                </h2>
+              </div>
+              <p className="type-support max-w-[560px] text-muted lg:justify-self-end">
+                Biaya layanan pembeli flat {formatIDR(SERVICE_FEE_PER_TICKET)} per tiket
+                berbayar. Komisi organizer dipotong dari harga tiket. Pencairan ditentukan
+                level kepercayaan berdasarkan riwayat acara, check-in, rating, dan sengketa.
+              </p>
             </div>
 
-            <div className="order-1 lg:order-2">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
-                Untuk organizer
-              </p>
-              <h2 className="mt-3 max-w-[540px] font-display text-[44px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[56px]">
-                Fokus bikin acara. Rekap biar sistem yang urus.
-              </h2>
-              <p className="mt-5 max-w-[520px] text-[15px] leading-7 text-muted">
-                Mulai dari paket gratis, lalu naik saat komunitasmu tumbuh. Fee transparan
-                dipotong dari tiket, dashboard real-time, dan booster untuk menjangkau audiens
-                baru tanpa spamming.
-              </p>
+            <div className="mt-10 grid gap-4 md:grid-cols-3">
+              {planOrder.map((name) => {
+                const item = PLANS[name];
+                return (
+                  <div
+                    key={name}
+                    className={
+                      name === "Pro"
+                        ? "flex flex-col rounded-[20px] border border-white/35 bg-paper p-6"
+                        : "flex flex-col rounded-[20px] border border-line bg-paper p-6"
+                    }
+                  >
+                    <div className="flex items-center justify-between">
+                      <p className="lx-eyebrow text-muted">{name}</p>
+                      {name === "Pro" ? (
+                        <span className="type-label rounded-full bg-white px-2.5 py-1 uppercase tracking-[0.1em] text-black">
+                          Populer
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="font-body mt-5 text-[1.75rem] font-bold leading-[1.2] tracking-[-0.03em] tabular-nums text-ink">
+                      {item.price === 0 ? "Gratis" : formatIDR(item.price)}
+                    </p>
+                    <p className="type-label mt-2 text-muted">
+                      {item.price === 0 ? "selamanya" : "per bulan"}
+                    </p>
+                    <p className="type-support mt-4 text-muted">{item.tagline}</p>
 
-              <div className="mt-7 grid gap-4 sm:grid-cols-2">
-                {[
-                  {
-                    icon: CircleDollarSign,
-                    title: "Fee sesuai paket",
-                    body: "Starter 6% (min. Rp2.000), Pro 4% (min. Rp1.500), Business 2,5% (min. Rp1.000). Dipotong dari harga tiket, bukan ditambahkan ke pembeli.",
-                  },
-                  {
-                    icon: CalendarCheck,
-                    title: "Highlight & banner",
-                    body: "Paket Pro dapat 1 highlight gratis. Business dapat 2 highlight, 1 banner, dan target minat tambahan untuk iklan.",
-                  },
-                  {
-                    icon: QrCode,
-                    title: "Check-in QR otomatis",
-                    body: "Scan e-tiket peserta untuk mencatat kehadiran dan membuka pencairan.",
-                  },
-                  {
-                    icon: Clock3,
-                    title: "Anti double-booking",
-                    body: "Seat lock lima menit dengan auto-release menjaga kapasitas tetap akurat.",
-                  },
-                ].map((item) => {
-                  const Icon = item.icon;
+                    <div className="type-label mt-5 grid grid-cols-2 gap-4 border-t border-line pt-4 tabular-nums">
+                      <div>
+                        <p className="uppercase tracking-[0.1em] text-muted">
+                          Komisi
+                        </p>
+                        <p className="mt-1 text-sm font-semibold text-ink">
+                          {formatPlanRate(item.rate)}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="uppercase tracking-[0.1em] text-muted">
+                          Kuota booster
+                        </p>
+                        <p className="mt-1 text-sm font-semibold text-ink">
+                          {item.highlightQuota} highlight
+                          {item.bannerQuota > 0 ? ` + ${item.bannerQuota} banner` : ""}
+                        </p>
+                      </div>
+                    </div>
+
+                    <ul className="mt-5 space-y-2.5 border-t border-line pt-5">
+                      {item.features.slice(0, 5).map((feature) => (
+                        <li
+                          key={feature}
+                          className="type-support flex items-start gap-2.5 text-shade-300"
+                        >
+                          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white" strokeWidth={2.5} />
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-4 rounded-[20px] border border-line bg-paper p-5 sm:p-8">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="lx-eyebrow text-muted">Level kepercayaan</p>
+                  <h3 className="type-h3 mt-2 max-w-[600px] tracking-[-0.02em] text-ink">
+                    Pencairan bertahap untuk melindungi pembeli dan organizer
+                  </h3>
+                </div>
+                <span className="lx-tag border-line text-muted">Simulasi</span>
+              </div>
+              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
+                {([0, 1, 2, 3] as const).map((level, index) => {
+                  const rule = TRUST_LEVELS[level];
                   return (
-                    <div key={item.title} className="rounded-2xl border border-line bg-subtle p-4">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary text-accent">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <h3 className="mt-3 text-sm font-extrabold text-ink">{item.title}</h3>
-                      <p className="mt-1 text-xs leading-5 text-muted">{item.body}</p>
+                    <div
+                      key={level}
+                      className={
+                        index > 0
+                          ? "lg:border-l lg:border-line lg:pl-5"
+                          : "lg:pr-5"
+                      }
+                    >
+                      <p className="type-label text-ink">{rule.label}</p>
+                      <p className="type-support mt-1.5 text-muted">
+                        {rule.requirement}
+                      </p>
+                      <p className="type-label mt-3 tabular-nums text-ink">
+                        Tahap 1 {rule.stage1Percent}% · {rule.stage1CapLabel}
+                      </p>
+                      <p className="type-support mt-1 text-muted">
+                        Tahap 2 di H+2 setelah check-in QR dan tanpa sengketa terbuka.
+                      </p>
                     </div>
                   );
                 })}
               </div>
+              <p className="type-support mt-6 border-t border-line pt-4 text-muted">
+                Tahap 1 cair di H-2 dengan persentase sesuai level kepercayaan (30–60% dana
+                bersih; Level 0 maks. Rp5.000.000); Tahap 2 cair di H+2 setelah check-in QR.
+                Tiket yang terjual setelah H-2 masuk Tahap 2. Langganan tidak membeli
+                kepercayaan. Detail aturan ada di{" "}
+                <Link href="/syarat" className="font-semibold text-ink underline underline-offset-4">
+                  Syarat & Ketentuan
+                </Link>
+                .
+              </p>
+            </div>
+          </div>
+        </section>
 
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link
-                  href="/organizer/new"
-                  className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-on-primary transition-all hover:-translate-y-0.5 hover:bg-primary-hover"
-                >
-                  Jadi organizer
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/organizer"
-                  className="inline-flex h-12 items-center gap-2 rounded-full border border-line bg-paper px-5 text-sm font-bold text-ink transition-colors hover:bg-subtle"
-                >
-                  Lihat dashboard demo
-                  <ChevronRight className="h-4 w-4" />
-                </Link>
+        <section id="faq" className="scroll-mt-20 bg-cream">
+          <div className="mx-auto max-w-[1320px] px-5 py-16 sm:px-8 sm:py-20 lg:py-24">
+            <div className="grid gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
+              <div>
+                <p className="lx-eyebrow text-muted">Tanya jawab</p>
+                <h2 className="type-h2 mt-4 max-w-[400px] tracking-[-0.04em] text-ink">
+                  Biar tidak ada kejutan di tengah jalan.
+                </h2>
+                <p className="type-support mt-5 max-w-[360px] text-muted">
+                  Masih ada pertanyaan lain? Kirim ke{" "}
+                  <a href="mailto:halo@lockitin.id" className="font-semibold text-ink underline underline-offset-4">
+                    halo@lockitin.id
+                  </a>
+                  .
+                </p>
+              </div>
+
+              <div className="border-t border-line">
+                {[
+                  {
+                    q: "Bagaimana biaya platform dihitung?",
+                    a: "Pembeli membayar harga tiket ditambah biaya layanan flat Rp1.500 per tiket berbayar. Event gratis dan tiket yang direfund bebas biaya layanan. Komisi organizer dipotong dari nilai tiket: Gratis 3%, Pro 1%, dan Business 0%, tanpa biaya minimum.",
+                  },
+                  {
+                    q: "Kenapa perlu masuk dan memilih minat?",
+                    a: "Login demo cukup dengan nama, email, dan minimal satu minat. Setelah masuk, filter “Untukmu” aktif otomatis, acara yang cocok diberi label “Cocok untukmu”, dan banner hanya menampilkan iklan yang relevan dengan minatmu.",
+                  },
+                  {
+                    q: "Apa yang terjadi kalau pembayaran telat?",
+                    a: "Kursi dikunci selama 5 menit. Jika pembayaran masuk setelah timer habis tetapi kursi belum diambil orang lain, sistem tetap mengonfirmasi. Jika kursi sudah terisi, dana dikembalikan penuh. Event gratis dikonfirmasi langsung setelah data peserta diisi.",
+                  },
+                  {
+                    q: "Bagaimana dana organizer dicairkan?",
+                    a: "Di prototipe ini ledger dan pencairan disimulasikan. Jadwal pencairan sama untuk semua paket: Tahap 1 di H-2 memakai persentase sesuai level kepercayaan (Level 0 30%, Level 1 40%, Level 2 50%, Level 3 60%) dari dana bersih yang sudah terkumpul. Khusus Level 0, Tahap 1 dibatasi maksimal Rp5.000.000; Level 1–3 tanpa batas. Tahap 2 di H+2 mencairkan seluruh sisa dana bersih setelah check-in QR tercatat dan tidak ada sengketa terbuka. Tiket yang terjual setelah H-2 masuk Tahap 2. Dana yang belum cair ditahan bila event batal, ada sengketa terbuka, atau check-in kosong. Langganan tidak mengubah jadwal pencairan, persentase pencairan, atau level kepercayaan.",
+                  },
+                  {
+                    q: "Apakah event gratis juga perlu e-tiket?",
+                    a: "Ya. Reservasi kursi tetap diperlukan supaya kapasitas akurat dan check-in bisa dicatat, tetapi tidak ada pembayaran maupun biaya layanan.",
+                  },
+                ].map((item) => (
+                  <details key={item.q} className="group border-b border-line py-6">
+                    <summary className="type-action flex cursor-pointer list-none items-center justify-between gap-4 text-ink">
+                      {item.q}
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line text-shade-300 transition-transform group-open:rotate-45">
+                        +
+                      </span>
+                    </summary>
+                    <p className="type-support mt-3 max-w-[680px] text-muted">{item.a}</p>
+                  </details>
+                ))}
               </div>
             </div>
           </div>
         </section>
 
-        <section id="faq" className="scroll-mt-20 mx-auto max-w-[1240px] px-5 py-16 sm:px-8 sm:py-20">
-          <div className="grid gap-10 lg:grid-cols-[0.75fr_1.25fr]">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
-                Tanya jawab
-              </p>
-              <h2 className="mt-3 max-w-[380px] font-display text-[44px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[52px]">
-                Biar tidak ada kejutan di tengah jalan.
-              </h2>
-              <p className="mt-4 max-w-[360px] text-sm leading-6 text-muted">
-                Masih ada pertanyaan lain? Kirim ke{" "}
-                <a href="mailto:halo@lockitin.id" className="font-bold text-accent underline">
-                  halo@lockitin.id
-                </a>
-                .
-              </p>
-            </div>
-
-            <div className="divide-y divide-line rounded-[28px] border border-line bg-paper px-5 sm:px-7">
-              {[
-                {
-                  q: "Bagaimana biaya platform dihitung?",
-                  a: "Di demo ini biaya diserap organizer: dipotong dari nilai tiket, bukan ditambahkan ke pembeli. Starter 6% dengan minimum Rp2.000, Pro 4% dengan minimum Rp1.500, dan Business 2,5% dengan minimum Rp1.000. Event gratis bebas biaya.",
-                },
-                {
-                  q: "Kenapa perlu masuk dan memilih minat?",
-                  a: "Login demo cukup dengan nama, email, dan minimal satu minat. Setelah masuk, filter “Untukmu” aktif otomatis, acara yang cocok diberi label “Cocok untukmu”, dan banner hanya menampilkan iklan yang relevan dengan minatmu.",
-                },
-                {
-                  q: "Apa yang terjadi kalau pembayaran telat?",
-                  a: "Kursi dikunci selama 5 menit. Jika pembayaran masuk setelah timer habis tetapi kursi belum diambil orang lain, sistem tetap mengonfirmasi. Jika kursi sudah terisi, dana dikembalikan penuh. Event gratis dikonfirmasi langsung setelah data peserta diisi.",
-                },
-                {
-                  q: "Bagaimana dana organizer dicairkan?",
-                  a: "Di prototipe ini ledger dan pencairan disimulasikan. Organizer terverifikasi menerima 50% dana di H-2 dan 50% sisanya di H+1 setelah acara, dengan fee paket sudah dipotong dari nilai tiket.",
-                },
-                {
-                  q: "Apakah event gratis juga perlu e-tiket?",
-                  a: "Ya. Reservasi kursi tetap diperlukan supaya kapasitas akurat dan check-in bisa dicatat, tetapi tidak ada pembayaran maupun biaya layanan.",
-                },
-              ].map((item) => (
-                <details key={item.q} className="group py-5">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-extrabold text-ink">
-                    {item.q}
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-subtle text-accent transition-transform group-open:rotate-45">
-                      +
-                    </span>
-                  </summary>
-                  <p className="mt-3 max-w-[680px] text-sm leading-6 text-muted">{item.a}</p>
-                </details>
-              ))}
+        <section className="bg-cream px-3 pb-3 sm:px-5 sm:pb-5">
+          <div className="relative mx-auto max-w-[1360px] overflow-hidden rounded-[24px] border border-line bg-paper sm:rounded-[32px]">
+            <Image
+              src={closingImage.image}
+              alt={closingImage.imageAlt}
+              fill
+              sizes="(max-width: 1440px) 100vw, 1360px"
+              className="object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-black/25" />
+            <div className="relative grid gap-8 p-6 py-14 sm:p-10 sm:py-16 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:p-14">
+              <div>
+                <p className="lx-eyebrow text-white/65">Mulai dari sini</p>
+                <h2 className="type-h2 mt-4 max-w-[680px] tracking-[-0.04em] text-white">
+                  Siap bikin acara berikutnya?
+                </h2>
+                <p className="type-support mt-5 max-w-[540px] text-white/70">
+                  Buat event, atur kapasitas dan tiket, lalu biarkan peserta menemukanmu lewat
+                  rekomendasi minat dan halaman Discover.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3 lg:justify-end">
+                <Link
+                  href="/organizer/new"
+                  className="lx-btn lx-btn-white h-12 px-5"
+                >
+                  Buat event
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/organizer/daftar"
+                  className="lx-btn lx-btn-outline-white h-12 px-5"
+                >
+                  Jadi organizer
+                </Link>
+              </div>
             </div>
           </div>
         </section>

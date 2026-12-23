@@ -17,7 +17,7 @@ export function Logo({ className }: { className?: string }) {
         alt=""
         width={1200}
         height={265}
-        className="block h-8 w-auto dark:hidden sm:h-9"
+        className="logo-for-light-track h-8 w-auto sm:h-9"
         sizes="(max-width: 640px) 148px, 166px"
       />
       <Image
@@ -25,8 +25,9 @@ export function Logo({ className }: { className?: string }) {
         alt=""
         width={1200}
         height={265}
-        className="hidden h-8 w-auto dark:block sm:h-9"
+        className="logo-for-night-track h-8 w-auto sm:h-9"
         sizes="(max-width: 640px) 148px, 166px"
+        priority
       />
     </Link>
   );

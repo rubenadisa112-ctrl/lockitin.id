@@ -71,8 +71,8 @@ export default async function PublicTicketPage({ params }: TicketPageProps) {
             <span
               className={
                 checkedIn
-                  ? "inline-flex items-center gap-2 rounded-full bg-success-soft px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.13em] text-success-text"
-                  : "inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.13em] text-accent"
+                  ? "type-label inline-flex items-center gap-2 rounded-full bg-success-soft px-3 py-1.5 uppercase tracking-[0.13em] text-success-text"
+                  : "type-label inline-flex items-center gap-2 rounded-full bg-subtle px-3 py-1.5 uppercase tracking-[0.13em] text-ink"
               }
             >
               {checkedIn ? (
@@ -82,29 +82,29 @@ export default async function PublicTicketPage({ params }: TicketPageProps) {
               )}
               {checkedIn ? "Tiket sudah check-in" : "E-tiket terverifikasi"}
             </span>
-            <h1 className="mt-4 font-display text-[44px] leading-[0.94] tracking-[-0.03em] text-ink sm:text-[56px]">
+            <h1 className="type-h1 mt-4 tracking-[-0.04em] text-ink">
               {event?.title ?? "Tiket lockitin"}
             </h1>
-            <p className="mt-3 text-sm font-semibold text-muted">
+            <p className="type-support mt-3 text-muted">
               Atas nama <span className="font-bold text-ink">{ticket.attendee_name}</span>
             </p>
           </div>
 
-          <div className="mt-8 overflow-hidden rounded-[30px] border border-line bg-paper shadow-[0_28px_68px_-44px_rgba(61,48,43,0.5)]">
+          <div className="mt-8 overflow-hidden rounded-[20px] border border-line bg-paper shadow-[0_1px_2px_rgba(0,0,0,0.04),0_20px_50px_-34px_rgba(0,0,0,0.25)]">
             <div className="p-6 sm:p-8">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-subtle px-3 py-1.5 font-mono text-[11px] font-bold tracking-[0.08em] text-accent">
+                <span className="type-label rounded-full bg-subtle px-3 py-1.5 tabular-nums tracking-[0.08em] text-ink">
                   {ticket.ticket_code}
                 </span>
-                <span className="rounded-full bg-subtle px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-muted">
+                <span className="type-label rounded-full bg-subtle px-3 py-1.5 uppercase tabular-nums tracking-[0.1em] text-muted">
                   Order {ticket.id.slice(0, 8)}
                 </span>
               </div>
 
               {event ? (
-                <div className="mt-6 grid gap-3 text-sm sm:grid-cols-2">
+                <div className="type-support mt-6 grid gap-3 sm:grid-cols-2">
                   <p className="flex items-start gap-2.5 text-ink/80">
-                    <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                    <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
                     <span>
                       <span className="font-bold text-ink">
                         {formatEventDate(`${event.date}T${event.time}:00+08:00`)}
@@ -117,7 +117,7 @@ export default async function PublicTicketPage({ params }: TicketPageProps) {
                     </span>
                   </p>
                   <p className="flex items-start gap-2.5 text-ink/80">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
                     <span>
                       <span className="font-bold text-ink">{event.venue}</span>
                       <br />
@@ -130,14 +130,14 @@ export default async function PublicTicketPage({ params }: TicketPageProps) {
               <div
                 className={
                   checkedIn
-                    ? "mt-6 flex items-start gap-2.5 rounded-2xl bg-success-soft p-4 text-xs leading-5 text-success-text"
-                    : "mt-6 flex items-start gap-2.5 rounded-2xl bg-subtle p-4 text-xs leading-5 text-muted"
+                    ? "type-support mt-6 flex items-start gap-2.5 rounded-[12px] bg-success-soft p-4 text-success-text"
+                    : "type-support mt-6 flex items-start gap-2.5 rounded-[12px] bg-subtle p-4 text-muted"
                 }
               >
                 {checkedIn ? (
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                 ) : (
-                  <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                  <Clock3 className="mt-0.5 h-4 w-4 shrink-0" />
                 )}
                 <span>
                   {checkedIn
@@ -152,8 +152,8 @@ export default async function PublicTicketPage({ params }: TicketPageProps) {
                 </span>
               </div>
 
-              <p className="mt-4 flex items-start gap-2 text-[11px] leading-5 text-muted">
-                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
+              <p className="type-support mt-4 flex items-start gap-2 text-muted">
+                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 Halaman ini hanya menampilkan data tiket yang kodenya kamu pegang. Jangan bagikan
                 tautan atau kode tiket ke orang lain.
               </p>
@@ -164,7 +164,7 @@ export default async function PublicTicketPage({ params }: TicketPageProps) {
             {event ? (
               <Link
                 href={`/events/${event.slug}`}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-on-primary transition-all hover:-translate-y-0.5 hover:bg-primary-hover"
+                className="lx-btn lx-btn-primary h-12 px-5"
               >
                 Lihat detail event
                 <ArrowRight className="h-4 w-4" />
@@ -172,7 +172,7 @@ export default async function PublicTicketPage({ params }: TicketPageProps) {
             ) : null}
             <Link
               href="/tiket"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-line bg-paper px-5 text-sm font-bold text-ink transition-colors hover:bg-subtle"
+              className="lx-btn h-12 justify-center border border-line bg-paper px-5 text-ink hover:bg-subtle"
             >
               <TicketIcon className="h-4 w-4" />
               Buka tiket saya

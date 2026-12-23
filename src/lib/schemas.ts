@@ -13,7 +13,7 @@ const interestValues = [
 ] as const;
 
 const areaValues = ["Denpasar", "Renon", "Sanur", "Canggu", "Ubud"] as const;
-const planValues = ["Starter", "Pro", "Business"] as const;
+const planValues = ["Gratis", "Pro", "Business"] as const;
 
 export const interestSchema = z.enum(interestValues);
 
@@ -146,5 +146,27 @@ export const applicationDecisionSchema = z
   .strict();
 
 export const verifyOrganizerSchema = z
-  .object({ organizerId: z.string().min(1).max(120), status: z.enum(["verified", "pending", "unverified"]) })
+  .object({
+    organizerId: z.string().min(1).max(120),
+    status: z.enum(["verified", "pending", "unverified"]).optional(),
+    trustLevel: z.coerce.number().int().min(0).max(3).optional(),
+  })
+  .strict()
+  .refine((data) => data.status !== undefined || data.trustLevel !== undefined, {
+    message: "Status KYC atau level kepercayaan wajib diisi.",
+  });
+
+export const eventReviewSchema = z
+  .object({
+    rating: z.coerce.number().int().min(1).max(5),
+    comment: z
+      .string()
+      .trim()
+      .max(1000)
+      .refine((value) => value.length === 0 || value.length >= 3, {
+        message: "Ulasan minimal 3 karakter.",
+      })
+      .optional()
+      .default(""),
+  })
   .strict();

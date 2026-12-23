@@ -39,11 +39,11 @@ export function SiteFooter() {
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
           <div className="max-w-sm">
             <Logo />
-            <p className="mt-5 text-sm leading-6 text-muted">
+            <p className="type-support mt-5 text-muted">
               Ruang ketemu untuk micro-event, komunitas, dan orang-orang baik di Bali. Pilih
               minatmu, amankan kursi, lalu datang bawa rasa penasaran.
             </p>
-            <div className="mt-6 flex items-center gap-3 text-sm font-semibold text-ink">
+            <div className="type-support mt-6 flex items-center gap-3 text-ink">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-subtle text-accent">
                 <MapPin className="h-4 w-4" />
               </span>
@@ -72,7 +72,7 @@ export function SiteFooter() {
           <div className="grid gap-8 sm:grid-cols-3">
             {footerLinks.map((group) => (
               <div key={group.title}>
-                <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-muted">
+                <h3 className="type-label uppercase tracking-[0.16em] text-muted">
                   {group.title}
                 </h3>
                 <ul className="mt-3 space-y-2.5">
@@ -80,7 +80,7 @@ export function SiteFooter() {
                     <li key={link.label}>
                       <Link
                         href={link.href}
-                        className="group inline-flex items-center gap-1 text-sm font-medium text-ink/80 transition-colors hover:text-ink"
+                        className="type-action group inline-flex items-center gap-1 text-ink/80 transition-colors hover:text-ink"
                       >
                         {link.label}
                         <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition-all group-hover:opacity-100" />
@@ -93,14 +93,17 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="type-support mt-12 flex flex-col gap-3 border-t border-line pt-6 text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 lockitin.id. Prototipe platform micro-event lokal Bali.</p>
           <div className="flex flex-wrap gap-4">
-            <Link href="/#faq" className="hover:text-ink">
+            <Link href="/syarat" className="hover:text-ink">
               Syarat & ketentuan
             </Link>
-            <Link href="/#faq" className="hover:text-ink">
+            <Link href="/privasi" className="hover:text-ink">
               Privasi
+            </Link>
+            <Link href="/refund" className="hover:text-ink">
+              Kebijakan refund
             </Link>
             <span>Dibuat untuk komunitas lokal.</span>
           </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { LogIn, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { ChevronDown, LogIn, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { useDemo } from "@/components/demo-provider";
 import { EventCard } from "@/components/event-card";
 import { areas, categories } from "@/lib/data";
@@ -49,6 +49,7 @@ export function DiscoverClient({
       initialArea !== "Semua area" ||
       initialQuery !== "",
   );
+  const [showAll, setShowAll] = useState(false);
 
   function setForYou(next: boolean) {
     setForYouOverrides((current) => ({
@@ -124,6 +125,7 @@ export function DiscoverClient({
     forYou,
   ].filter(Boolean).length;
   const hasActiveFilters = activeFilterCount > 0;
+  const displayedEvents = showAll ? filtered : filtered.slice(0, 6);
 
   function resetFilters() {
     setQuery("");
@@ -134,8 +136,26 @@ export function DiscoverClient({
   }
 
   return (
-    <div id="discover" className="scroll-mt-24">
-      <div className="rounded-[28px] border border-line bg-paper p-4 shadow-[0_18px_50px_-35px_rgba(61,48,43,0.28)] sm:p-5">
+    <div>
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="lx-eyebrow text-muted">
+            {forYou && user ? "Rekomendasi sesuai minat" : "Pilihan minggu ini"}
+          </p>
+          <h2 className="type-h2 mt-3 max-w-[560px] tracking-[-0.04em] text-ink">
+            {forYou && user
+              ? `Untukmu, ${user.name.split(" ")[0] || "kamu"}.`
+              : "Lagi rame di sekitarmu."}
+          </h2>
+        </div>
+        <p className="type-support hidden max-w-[300px] text-right text-muted sm:block">
+          {forYou && user
+            ? "Acara yang paling dekat dengan minatmu muncul lebih dulu, setelah acara Sorotan."
+            : "Acara Sorotan tampil paling atas, lalu rekomendasi minatmu. Kursi dihitung real-time."}
+        </p>
+      </div>
+
+      <div className="mt-8 rounded-[20px] border border-line bg-paper p-3 sm:p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted" />
@@ -144,7 +164,7 @@ export function DiscoverClient({
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Cari workshop, live cooking, komunitas, atau lokasi…"
-              className="h-12 w-full rounded-2xl border border-field-border bg-field pl-11 pr-4 text-sm font-medium text-ink outline-none transition-colors placeholder:text-muted focus:border-primary"
+              className="lx-input h-12 pl-11 pr-4"
               aria-label="Cari event"
             />
           </div>
@@ -153,9 +173,9 @@ export function DiscoverClient({
             type="button"
             onClick={() => setShowFilters((value) => !value)}
             className={cn(
-              "inline-flex h-12 items-center justify-center gap-2 rounded-2xl border px-4 text-sm font-bold transition-colors",
+              "lx-btn h-12 border px-5",
               showFilters || hasActiveFilters
-                ? "border-primary bg-secondary text-accent"
+                ? "border-black bg-black text-white"
                 : "border-line bg-paper text-ink hover:bg-subtle",
             )}
             aria-expanded={showFilters}
@@ -163,7 +183,7 @@ export function DiscoverClient({
             <SlidersHorizontal className="h-4 w-4" />
             Filter
             {activeFilterCount > 0 ? (
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] text-on-primary">
+              <span className="type-label flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 tabular-nums text-on-primary">
                 {activeFilterCount}
               </span>
             ) : null}
@@ -178,7 +198,7 @@ export function DiscoverClient({
                 onClick={() => setForYou(!forYou)}
                 aria-pressed={forYou}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition-colors",
+                  "type-action inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 transition-colors",
                   forYou
                     ? "border-primary bg-primary-soft text-ink"
                     : "border-line bg-subtle text-ink hover:bg-primary-soft/60",
@@ -187,7 +207,7 @@ export function DiscoverClient({
                 <Sparkles className="h-3.5 w-3.5" />
                 Untukmu · {forYouCount} acara
               </button>
-              <span className="text-[11px] font-semibold text-muted">
+              <span className="type-label text-muted">
                 Minat: {user.interests.join(", ")}
               </span>
             </>
@@ -195,7 +215,7 @@ export function DiscoverClient({
             <button
               type="button"
               onClick={() => openAuth("login")}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-subtle px-3.5 py-2 text-xs font-bold text-ink transition-colors hover:bg-primary-soft/60"
+              className="type-action inline-flex items-center gap-1.5 rounded-full border border-line bg-subtle px-3.5 py-2 text-ink transition-colors hover:bg-primary-soft/60"
             >
               <LogIn className="h-3.5 w-3.5 text-accent" />
               Masuk untuk membuka rekomendasi “Untukmu”
@@ -203,8 +223,8 @@ export function DiscoverClient({
           )}
         </div>
 
-        <div className="mt-4 hidden flex-wrap items-center gap-2 sm:flex">
-          <span className="mr-1 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+        <div className="mt-3 hidden flex-wrap items-center gap-2 border-t border-line pt-3 sm:flex">
+          <span className="type-label mr-1 uppercase tracking-[0.14em] text-muted">
             Area
           </span>
           {areas.map((item) => (
@@ -213,10 +233,28 @@ export function DiscoverClient({
               type="button"
               onClick={() => setArea(item)}
               className={cn(
-                "rounded-full px-3 py-1.5 text-xs font-bold transition-colors",
+                "type-action rounded-full px-3 py-1.5 transition-colors",
                 area === item
                   ? "bg-primary text-on-primary"
                   : "bg-subtle text-ink/75 hover:bg-secondary",
+              )}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+
+        <div className="no-scrollbar mt-2 flex gap-2 overflow-x-auto pb-1">
+          {categories.map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => setCategory(item)}
+              className={cn(
+                "type-action shrink-0 rounded-full border px-3 py-1.5 transition-colors",
+                category === item
+                  ? "border-primary bg-primary text-on-primary"
+                  : "border-line bg-paper text-muted hover:bg-subtle hover:text-ink",
               )}
             >
               {item}
@@ -235,7 +273,7 @@ export function DiscoverClient({
           <div className="overflow-hidden">
             <div className="space-y-4 border-t border-line pt-4">
               <div>
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted sm:hidden">
+                <p className="type-label mb-2 uppercase tracking-[0.14em] text-muted sm:hidden">
                   Area
                 </p>
                 <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1 sm:hidden">
@@ -245,7 +283,7 @@ export function DiscoverClient({
                       type="button"
                       onClick={() => setArea(item)}
                       className={cn(
-                        "shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition-colors",
+                        "type-action shrink-0 rounded-full px-3 py-1.5 transition-colors",
                         area === item
                           ? "bg-primary text-on-primary"
                           : "bg-subtle text-ink/75 hover:bg-secondary",
@@ -258,30 +296,7 @@ export function DiscoverClient({
               </div>
 
               <div>
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
-                  Kategori
-                </p>
-                <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
-                  {categories.map((item) => (
-                    <button
-                      key={item}
-                      type="button"
-                      onClick={() => setCategory(item)}
-                      className={cn(
-                        "shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors",
-                        category === item
-                          ? "border-primary bg-primary text-on-primary"
-                          : "border-line bg-paper text-ink/75 hover:bg-subtle",
-                      )}
-                    >
-                      {item}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+                <p className="type-label mb-2 uppercase tracking-[0.14em] text-muted">
                   Harga
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -291,7 +306,7 @@ export function DiscoverClient({
                       type="button"
                       onClick={() => setPrice(item.value)}
                       className={cn(
-                        "rounded-full border px-3 py-1.5 text-xs font-bold transition-colors",
+                        "type-action rounded-full border px-3 py-1.5 transition-colors",
                         price === item.value
                           ? "border-primary bg-primary text-on-primary"
                           : "border-line bg-paper text-ink/75 hover:bg-subtle",
@@ -308,13 +323,13 @@ export function DiscoverClient({
 
         {hasActiveFilters ? (
           <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
-            <p className="text-xs font-semibold text-muted">
+            <p className="type-label tabular-nums text-muted">
               {filtered.length} event cocok dengan filtermu.
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1 text-xs font-bold text-accent transition-colors hover:text-ink"
+              className="type-action inline-flex items-center gap-1 text-accent transition-colors hover:text-ink"
             >
               <X className="h-3.5 w-3.5" />
               Reset filter
@@ -323,46 +338,46 @@ export function DiscoverClient({
         ) : null}
       </div>
 
-      <div className="mt-7 flex items-end justify-between gap-4">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
-            {forYou && user
-              ? "Rekomendasi sesuai minat"
-              : "Pilihan minggu ini"}
-          </p>
-          <h2 className="mt-1.5 font-display text-[38px] leading-[0.95] tracking-[-0.02em] text-ink sm:text-[46px]">
-            {forYou && user
-              ? `Untukmu, ${user.name.split(" ")[0] || "kamu"}.`
-              : "Lagi rame di sekitarmu."}
-          </h2>
-        </div>
-        <p className="hidden max-w-[280px] text-right text-xs leading-5 text-muted sm:block">
-          {forYou && user
-            ? "Acara yang paling dekat dengan minatmu muncul lebih dulu, setelah acara Sorotan."
-            : "Acara Sorotan tampil paling atas, lalu rekomendasi minatmu. Kursi dihitung real-time."}
-        </p>
-      </div>
-
       {filtered.length > 0 ? (
-        <div className="mt-7 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((event) => (
-            <EventCard key={event.id} event={event} className="animate-rise-in" />
-          ))}
-        </div>
+        <>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {displayedEvents.map((event) => (
+              <EventCard key={event.id} event={event} className="animate-rise-in" />
+            ))}
+          </div>
+          {filtered.length > 6 ? (
+            <div className="mt-8 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowAll((value) => !value)}
+                aria-expanded={showAll}
+                className="lx-btn lx-btn-outline h-11 px-5"
+              >
+                {showAll ? "Tampilkan lebih sedikit" : `Tampilkan semua ${filtered.length} event`}
+                <ChevronDown
+                  className={cn(
+                    "h-4 w-4 transition-transform",
+                    showAll ? "rotate-180" : "",
+                  )}
+                />
+              </button>
+            </div>
+          ) : null}
+        </>
       ) : (
-        <div className="mt-7 rounded-[28px] border border-dashed border-line bg-paper px-6 py-16 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-subtle text-accent">
+        <div className="mt-7 rounded-[16px] border border-dashed border-line bg-paper px-6 py-16 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[10px] bg-subtle text-ink">
             <Search className="h-5 w-5" />
           </div>
-          <h3 className="mt-4 text-lg font-extrabold text-ink">Belum ada yang cocok</h3>
-          <p className="mx-auto mt-1.5 max-w-sm text-sm leading-6 text-muted">
+          <h3 className="type-h3 mt-4 text-ink">Belum ada yang cocok</h3>
+          <p className="type-support mx-auto mt-1.5 max-w-sm text-muted">
             Coba longgarkan filter atau matikan mode Untukmu. Event baru terus ditambahkan
             setiap minggu.
           </p>
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-5 inline-flex h-10 items-center rounded-full bg-primary px-4 text-sm font-bold text-on-primary"
+            className="type-action mt-5 inline-flex h-10 items-center rounded-full bg-primary px-4 text-on-primary"
           >
             Lihat semua event
           </button>

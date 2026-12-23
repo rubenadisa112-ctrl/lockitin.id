@@ -13,7 +13,9 @@ export type EventCategory = Interest;
 
 export type Area = "Denpasar" | "Renon" | "Sanur" | "Canggu" | "Ubud";
 
-export type PlanName = "Starter" | "Pro" | "Business";
+export type PlanName = "Gratis" | "Pro" | "Business";
+
+export type TrustLevel = 0 | 1 | 2 | 3;
 
 export type EventStatus = "live" | "review" | "rejected";
 
@@ -38,6 +40,7 @@ export type Organizer = {
   handle: string;
   plan: PlanName;
   kycStatus: KycStatus;
+  trustLevel: TrustLevel;
   highlightCredits?: number;
   bannerCredits?: number;
   ownerUserId?: string | null;
@@ -83,6 +86,24 @@ export type EventItem = {
   goodToKnow: string[];
   featured?: boolean;
   badge?: string;
+  rating?: number;
+  reviewCount?: number;
+};
+
+export type EventReview = {
+  id: string;
+  eventId: string;
+  rating: number;
+  comment: string;
+  authorName: string;
+  isMine: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type EventReviewSummary = {
+  average: number;
+  count: number;
 };
 
 export type Plan = {
@@ -97,6 +118,12 @@ export type Plan = {
   queuePriority: number;
   tagline: string;
   features: string[];
+  crm: string;
+  membership: boolean;
+  staffAccounts: number | null;
+  autoReminders: boolean;
+  reportExport: boolean;
+  prioritySupport: boolean;
 };
 
 export type ValidationCheck = {

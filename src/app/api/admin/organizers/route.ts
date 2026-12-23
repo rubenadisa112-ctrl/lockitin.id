@@ -9,7 +9,10 @@ export async function PATCH(request: Request) {
     await requireRoleApi(["admin"]);
     const parsed = verifyOrganizerSchema.safeParse(await readJsonBody(request));
     if (!parsed.success) {
-      return NextResponse.json({ error: "Status KYC tidak valid." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Status KYC atau level kepercayaan tidak valid." },
+        { status: 400 },
+      );
     }
 
     const supabase = await createSupabaseServerClient();
@@ -20,20 +23,31 @@ export async function PATCH(request: Request) {
       );
     }
 
+    const update: { kyc_status?: string; trust_level?: number } = {};
+    if (parsed.data.status !== undefined) update.kyc_status = parsed.data.status;
+    if (parsed.data.trustLevel !== undefined) update.trust_level = parsed.data.trustLevel;
+
     const { data, error } = await supabase
       .from("organizers")
-      .update({ kyc_status: parsed.data.status })
+      .update(update)
       .eq("id", parsed.data.organizerId)
-      .select("id,kyc_status")
-      .maybeSingle<{ id: string; kyc_status: string }>();
+      .select("id,kyc_status,trust_level")
+      .maybeSingle<{ id: string; kyc_status: string; trust_level: number }>();
     if (error) {
-      return NextResponse.json({ error: "Status KYC gagal diperbarui." }, { status: 400 });
+      return NextResponse.json({ error: "Organizer gagal diperbarui." }, { status: 400 });
     }
     if (!data) {
       return NextResponse.json({ error: "Organizer tidak ditemukan." }, { status: 404 });
     }
 
-    return jsonNoStore({ ok: true, organizer: data });
+    return jsonNoStore({
+      ok: true,
+      organizer: data,
+      message:
+        parsed.data.trustLevel !== undefined
+          ? `Level kepercayaan diatur ke Level ${data.trust_level}.`
+          : undefined,
+    });
   } catch (error) {
     return apiErrorResponse(error);
   }

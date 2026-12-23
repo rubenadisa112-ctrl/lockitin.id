@@ -37,48 +37,60 @@ export function HomeBanner() {
 
   return (
     <section className="border-b border-line bg-cream">
-      <div className="mx-auto max-w-[1240px] px-5 py-8 sm:px-8 sm:py-10">
-        <div className="relative overflow-hidden rounded-[30px] bg-inverse text-on-inverse shadow-[0_30px_80px_-50px_rgba(61,48,43,0.75)]">
-          <div className="dot-grid absolute inset-0 opacity-[0.13]" />
+      <div className="mx-auto max-w-[1320px] px-5 py-10 sm:px-8 lg:py-12">
+        <div className="relative overflow-hidden rounded-[24px] border border-line bg-paper text-white">
+          <Image
+            src={event.image}
+            alt={event.imageAlt}
+            fill
+            sizes="(max-width: 1440px) 100vw, 1320px"
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-black/25" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
 
-          <div className="relative grid items-center gap-7 p-6 sm:p-8 lg:grid-cols-[1.15fr_0.85fr] lg:p-10">
-            <div>
+          <div className="relative flex min-h-[430px] flex-col justify-end p-6 sm:p-9 lg:min-h-[460px] lg:p-12">
+            <div className="max-w-[620px]">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft/15 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-on-inverse-accent">
+                <span className="lx-tag border-white/20 bg-white/10 text-white">
                   <Megaphone className="h-3.5 w-3.5" />
                   Banner promosi organizer
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-on-inverse/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-on-inverse/75">
+                <span className="lx-tag border-white/15 bg-transparent text-white/65">
                   <Sparkles className="h-3.5 w-3.5" />
                   {user ? "Ditampilkan untukmu" : "Untuk semua pengunjung"}
                 </span>
               </div>
 
-              <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.16em] text-on-inverse-accent">
+              <p className="lx-eyebrow mt-6 text-white/60">
                 {event.category} · {event.area}
               </p>
-              <h2 className="mt-2 max-w-[620px] font-display text-[40px] leading-[0.94] tracking-[-0.03em] sm:text-[52px]">
+              <h2 className="type-h2 mt-3 max-w-[620px] tracking-[-0.04em] text-white">
                 {event.title}
               </h2>
-              <p className="mt-4 max-w-[560px] text-sm leading-7 text-on-inverse/70">
+              <p className="type-support mt-4 max-w-[520px] text-white/70">
                 {event.tagline}
               </p>
 
-              <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-on-inverse/75">
+              <div className="type-label mt-5 flex flex-wrap gap-x-5 gap-y-2 text-white/65">
                 <span className="inline-flex items-center gap-1.5">
-                  <CalendarDays className="h-3.5 w-3.5 text-on-inverse-accent" />
+                  <CalendarDays className="h-3.5 w-3.5 text-white" />
                   {formatEventDate(event.date)}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5 text-on-inverse-accent" />
+                  <MapPin className="h-3.5 w-3.5 text-white" />
                   {event.venue}
+                </span>
+                <span className="inline-flex items-center gap-1.5 tabular-nums text-white">
+                  {event.price === 0 ? "Gratis" : formatIDR(event.price)}
+                  <span className="text-white/50">· sisa {remaining} kursi</span>
                 </span>
               </div>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Link
                   href={`/events/${event.slug}`}
-                  className="inline-flex h-12 items-center gap-2 rounded-full bg-paper px-5 text-sm font-bold text-ink transition-all hover:-translate-y-0.5 hover:bg-primary-soft"
+                  className="lx-btn lx-btn-white h-12 px-5"
                 >
                   Lihat acara
                   <ArrowUpRight className="h-4 w-4" />
@@ -87,51 +99,21 @@ export function HomeBanner() {
                   <button
                     type="button"
                     onClick={() => openAuth("login")}
-                    className="inline-flex h-12 items-center gap-2 rounded-full border border-on-inverse/20 px-5 text-sm font-bold text-on-inverse transition-colors hover:bg-on-inverse/10"
+                    className="lx-btn lx-btn-outline-white h-12 px-5"
                   >
                     <LogIn className="h-4 w-4" />
                     Masuk untuk personalisasi
                   </button>
                 ) : null}
               </div>
-            </div>
 
-            <div className="relative mx-auto w-full max-w-[430px]">
-              <div className="rounded-[26px] border border-on-inverse/15 bg-on-inverse/8 p-3 backdrop-blur">
-                <div className="relative aspect-[16/10] overflow-hidden rounded-[20px]">
-                  <Image
-                    src={event.image}
-                    alt={event.imageAlt}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 430px"
-                    className="object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-inverse/70 via-transparent to-transparent" />
-                  <span className="absolute left-3 top-3 rounded-full bg-paper/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-ink">
-                    {event.host.name}
-                  </span>
-                  <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3">
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-on-inverse/65">
-                        Tiket mulai
-                      </p>
-                      <p className="text-xl font-extrabold">
-                        {event.price === 0 ? "Gratis" : formatIDR(event.price)}
-                      </p>
-                    </div>
-                    <span className="rounded-full bg-primary-soft px-2.5 py-1 text-[10px] font-extrabold text-ink">
-                      Sisa {remaining} kursi
-                    </span>
-                  </div>
-                </div>
-                <p className="px-1 py-3 text-[11px] leading-5 text-on-inverse/60">
-                  {user
-                    ? matchedInterests.length > 0
-                      ? `Cocok dengan minat ${matchedInterests.join(" & ")}. Banner ini hanya tampil untuk audiens yang relevan.`
-                      : "Banner ini tampil untuk semua pengunjung yang sudah masuk."
-                    : "Masuk dan pilih minat supaya banner yang tampil lebih relevan untukmu."}
+              {user ? (
+                <p className="type-support mt-4 text-white/50">
+                  {matchedInterests.length > 0
+                    ? `Cocok dengan minat ${matchedInterests.join(" & ")}. Banner ini hanya tampil untuk audiens yang relevan.`
+                    : "Banner ini tampil untuk semua pengunjung yang sudah masuk."}
                 </p>
-              </div>
+              ) : null}
             </div>
           </div>
         </div>
