@@ -131,7 +131,7 @@ export default async function Home({ searchParams }: HomeProps) {
                 <div className="hidden flex-col gap-3 lg:flex">
                   {[
                     { value: "20–35", label: "kursi per micro-event" },
-                    { value: "Rp 1.500", label: "biaya layanan flat" },
+                    { value: "Rp 2.000", label: "biaya layanan flat" },
                     { value: "5 menit", label: "seat lock sebelum bayar" },
                   ].map((stat) => (
                     <div
@@ -299,9 +299,9 @@ export default async function Home({ searchParams }: HomeProps) {
                   strokeWidth={1.5}
                 />
                 <p className="type-support max-w-[760px] text-shade-300">
-                  Pembeli membayar harga tiket ditambah biaya layanan flat Rp1.500 per tiket
-                  berbayar. Komisi platform dipotong dari payout organizer: Gratis 3%, Pro 1%,
-                  atau Business 0%, tanpa biaya minimum.
+                  Pembeli membayar harga tiket ditambah biaya layanan flat Rp2.000 per tiket
+                  berbayar. Komisi platform dipotong dari payout organizer: Gratis 3%, Pro 2%,
+                  atau Business 1,5%, tanpa biaya minimum.
                 </p>
               </div>
               <Link
@@ -327,7 +327,7 @@ export default async function Home({ searchParams }: HomeProps) {
                 </h2>
                 <p className="type-body mt-5 max-w-[540px] text-muted">
                   Mulai dari paket gratis, lalu naik saat komunitasmu tumbuh. Komisi transparan
-                  dipotong dari tiket, biaya layanan pembeli tetap flat Rp1.500 per tiket
+                  dipotong dari tiket, biaya layanan pembeli tetap flat Rp2.000 per tiket
                   berbayar, dan pencairan mengikuti level kepercayaan—bukan paket langganan.
                 </p>
 
@@ -336,7 +336,7 @@ export default async function Home({ searchParams }: HomeProps) {
                     {
                       icon: CircleDollarSign,
                       title: "Komisi sesuai paket",
-                      body: "Gratis 3%, Pro 1%, Business 0% tanpa biaya minimum. Pembeli membayar biaya layanan flat Rp1.500 per tiket berbayar; event gratis dan tiket refund bebas biaya.",
+                      body: "Gratis 3%, Pro 2%, Business 1,5% tanpa biaya minimum. Pembeli membayar biaya layanan flat Rp2.000 per tiket berbayar; event gratis dan tiket refund bebas biaya.",
                     },
                     {
                       icon: CalendarCheck,
@@ -577,7 +577,7 @@ export default async function Home({ searchParams }: HomeProps) {
                 {[
                   {
                     q: "Bagaimana biaya platform dihitung?",
-                    a: "Pembeli membayar harga tiket ditambah biaya layanan flat Rp1.500 per tiket berbayar. Event gratis dan tiket yang direfund bebas biaya layanan. Komisi organizer dipotong dari nilai tiket: Gratis 3%, Pro 1%, dan Business 0%, tanpa biaya minimum.",
+                    a: "Pembeli membayar harga tiket ditambah biaya layanan flat Rp2.000 per tiket berbayar. Event gratis dan tiket yang direfund bebas biaya layanan. Komisi organizer dipotong dari nilai tiket: Gratis 3%, Pro 2%, dan Business 1,5%, tanpa biaya minimum.",
                   },
                   {
                     q: "Kenapa perlu masuk dan memilih minat?",
@@ -589,7 +589,7 @@ export default async function Home({ searchParams }: HomeProps) {
                   },
                   {
                     q: "Bagaimana dana organizer dicairkan?",
-                    a: "Di prototipe ini ledger dan pencairan disimulasikan. Jadwal pencairan sama untuk semua paket: Tahap 1 di H-2 memakai persentase sesuai level kepercayaan (Level 0 30%, Level 1 40%, Level 2 50%, Level 3 60%) dari dana bersih yang sudah terkumpul. Khusus Level 0, Tahap 1 dibatasi maksimal Rp5.000.000; Level 1–3 tanpa batas. Tahap 2 di H+2 mencairkan seluruh sisa dana bersih setelah check-in QR tercatat dan tidak ada sengketa terbuka. Tiket yang terjual setelah H-2 masuk Tahap 2. Dana yang belum cair ditahan bila event batal, ada sengketa terbuka, atau check-in kosong. Langganan tidak mengubah jadwal pencairan, persentase pencairan, atau level kepercayaan.",
+                    a: "Di prototipe ini ledger dan pencairan disimulasikan. Jadwal pencairan sama untuk semua paket: Tahap 1 di H-2 memakai persentase sesuai level kepercayaan (Level 0 20%, Level 1 40%, Level 2 50%, Level 3 60%) dari dana bersih yang sudah terkumpul, dengan plafon per acara (Level 0 maks. Rp2.000.000, Level 1 Rp3.000.000, Level 2 Rp5.000.000, Level 3 Rp7.500.000). Tahap 2 di H+2 mencairkan seluruh sisa dana bersih setelah check-in QR tercatat dan tidak ada sengketa terbuka. Tiket yang terjual setelah H-2 masuk Tahap 2. Dana yang belum cair ditahan bila event batal, ada sengketa terbuka, atau check-in kosong. Langganan tidak mengubah jadwal pencairan, persentase pencairan, atau level kepercayaan.",
                   },
                   {
                     q: "Apakah event gratis juga perlu e-tiket?",

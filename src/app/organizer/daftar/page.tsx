@@ -1,22 +1,30 @@
+"use client";
+
 import Link from "next/link";
 import { CheckCircle2, Clock3, ShieldCheck, Store, XCircle } from "lucide-react";
 import { OrganizerApplyForm } from "@/components/organizer-apply-form";
+import { DemoRoleGuard } from "@/components/demo-role-guard";
+import { useDemo } from "@/components/demo-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { getSession } from "@/lib/auth";
-import { getMyOrganizerApplications } from "@/lib/db";
-import { redirect } from "next/navigation";
 
-export default async function OrganizerRegisterPage() {
-  const session = await getSession();
-  if (!session) redirect("/masuk?next=%2Forganizer%2Fdaftar");
+export default function OrganizerRegisterPageRoute() {
+  return (
+    <DemoRoleGuard allowed={["user", "organizer", "admin"]}>
+      <OrganizerRegisterPage />
+    </DemoRoleGuard>
+  );
+}
 
-  const applications =
-    session.user.role === "user"
-      ? await getMyOrganizerApplications(session.user.id)
-      : [];
-  const pending = applications.find((application) => application.status === "pending");
-  const latest = applications[0];
+function OrganizerRegisterPage() {
+  const { user, applications } = useDemo();
+  if (!user) return null;
+
+  const myApplications = applications.filter(
+    (application) => application.userId === user.id,
+  );
+  const pending = myApplications.find((application) => application.status === "pending");
+  const latest = myApplications[0];
 
   return (
     <>
@@ -39,25 +47,25 @@ export default async function OrganizerRegisterPage() {
 
           <div className="mt-9 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
             <div>
-              {session.user.role !== "user" ? (
+              {user.role !== "user" ? (
                 <section className="rounded-[16px] border border-line bg-paper p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-8">
                   <span className="flex h-12 w-12 items-center justify-center rounded-[12px] border border-line bg-subtle text-ink">
                     <ShieldCheck className="h-6 w-6" />
                   </span>
                   <h2 className="type-h3 mt-5 tracking-[-0.02em] text-ink">
                     Akun kamu sudah punya akses{" "}
-                    {session.user.role === "admin" ? "admin" : "organizer"}.
+                    {user.role === "admin" ? "admin" : "organizer"}.
                   </h2>
                   <p className="type-support mt-3 text-muted">
-                    {session.user.role === "admin"
+                    {user.role === "admin"
                       ? "Gunakan halaman admin untuk meninjau event dan pengajuan organizer."
                       : "Kamu tidak perlu mengajukan lagi. Buka dashboard untuk mulai membuat event."}
                   </p>
                   <Link
-                    href={session.user.role === "admin" ? "/admin" : "/organizer"}
+                    href={user.role === "admin" ? "/admin" : "/organizer"}
                     className="lx-btn lx-btn-primary mt-6 h-12 px-5"
                   >
-                    Buka {session.user.role === "admin" ? "admin review" : "dashboard organizer"}
+                    Buka {user.role === "admin" ? "admin review" : "dashboard organizer"}
                   </Link>
                 </section>
               ) : pending ? (
@@ -113,7 +121,7 @@ export default async function OrganizerRegisterPage() {
                     },
                     {
                       title: "Mulai buat event",
-                      body: "Setelah disetujui, event baru masuk antrean review sebelum tayang.",
+                      body: "Setelah disetujui, kamu bisa membuat event dan mengelola penjualan.",
                     },
                   ].map((item, index) => (
                     <div key={item.title} className="flex gap-3">
@@ -135,7 +143,7 @@ export default async function OrganizerRegisterPage() {
               </section>
               <div className="type-label flex items-center gap-2 rounded-[12px] border border-line bg-paper p-4 text-muted">
                 <Store className="h-4 w-4 text-ink" />
-                Masuk sebagai <span className="font-bold text-ink">{session.user.email}</span>
+                Masuk sebagai <span className="font-bold text-ink">{user.email}</span>
               </div>
             </aside>
           </div>

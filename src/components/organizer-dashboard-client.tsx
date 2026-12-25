@@ -18,9 +18,14 @@ import {
   ShieldCheck,
   Sparkles,
   Target,
+  Trash2,
   TrendingUp,
   Users,
   Wallet,
+  PauseCircle,
+  PlayCircle,
+  ThumbsUp,
+  ThumbsDown,
 } from "lucide-react";
 import { useDemo } from "@/components/demo-provider";
 import { SiteFooter } from "@/components/site-footer";
@@ -57,12 +62,13 @@ const statusLabels: Record<string, string> = {
   rejected: "Ditolak",
 };
 
-type Tab = "ringkasan" | "paket";
+type Tab = "ringkasan" | "paket" | "agen";
 type BoosterType = "highlight" | "banner";
 
 export default function OrganizerPage() {
   const {
     events,
+    tickets,
     plan,
     activeOrganizer,
     activeOrganizerId,
@@ -70,12 +76,56 @@ export default function OrganizerPage() {
     bannerCredits,
     changePlan,
     activateBooster,
+    deleteEvent,
     showToast,
   } = useDemo();
   const [tab, setTab] = useState<Tab>("ringkasan");
   const [boosterEventId, setBoosterEventId] = useState("");
   const [boosterType, setBoosterType] = useState<BoosterType>("highlight");
   const [extraInterest, setExtraInterest] = useState<Interest | "">("");
+
+  // Agent State (Fase A Demo)
+  const [agentStopped, setAgentStopped] = useState<Record<string, boolean>>({});
+  const [agentDrafts, setAgentDrafts] = useState<
+    Array<{ id: string; eventTitle: string; content: string; recipientsCount: number; status: "pending" | "approved" | "rejected" }>
+  >([
+    {
+      id: "DRAFT-1",
+      eventTitle: "Sip & Paint in Ubud",
+      content: "Halo kawan seni! Masih tersisa 4 kursi untuk Sip & Paint Sabtu ini di Ubud. Amankan kursimu sebelum kehabisan!",
+      recipientsCount: 18,
+      status: "pending",
+    },
+    {
+      id: "DRAFT-2",
+      eventTitle: "Morning Run & Coffee Sanur",
+      content: "Ingat besok lari pagi jam 06.30 WITA di Pantai Sanur. Bawa botol minum sendiri ya!",
+      recipientsCount: 25,
+      status: "pending",
+    },
+  ]);
+
+  function handleApproveDraft(id: string) {
+    setAgentDrafts((prev) =>
+      prev.map((d) => (d.id === id ? { ...d, status: "approved" } : d)),
+    );
+    showToast("Draf promosi disetujui & dijadwalkan untuk dikirim.");
+  }
+
+  function handleRejectDraft(id: string) {
+    setAgentDrafts((prev) =>
+      prev.map((d) => (d.id === id ? { ...d, status: "rejected" } : d)),
+    );
+    showToast("Draf promosi ditolak.");
+  }
+
+  function toggleAgent(eventId: string) {
+    setAgentStopped((prev) => {
+      const nextState = !prev[eventId];
+      showToast(nextState ? "Agen dihentikan sementara untuk acara ini." : "Agen diaktifkan kembali.");
+      return { ...prev, [eventId]: nextState };
+    });
+  }
 
   const organizerEvents = useMemo(
     () => events.filter((event) => event.organizerId === activeOrganizerId),
@@ -245,8 +295,9 @@ export default function OrganizerPage() {
               <p className="type-support mt-3 max-w-[600px] tabular-nums text-muted">
                 Semua kursi dan omzet dihitung real-time dari event live milikmu. Komisi paket
                 dipotong dari nilai tiket sebelum payout; pembeli membayar biaya layanan flat
-                Rp1.500 per tiket berbayar. Jadwal pencairan sama untuk semua paket; persentase
-                Tahap 1 H-2 mengikuti level kepercayaan (30–60%).
+                {formatIDR(SERVICE_FEE_PER_TICKET)} per tiket berbayar. Jadwal pencairan sama
+                untuk semua paket; persentase Tahap 1 H-2 mengikuti level kepercayaan (20–60%).
+                Angka pencairan di layar ini adalah simulasi.
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5">
@@ -280,6 +331,7 @@ export default function OrganizerPage() {
               [
                 { id: "ringkasan", label: "Ringkasan" },
                 { id: "paket", label: "Paket & Booster" },
+                { id: "agen", label: "Agen Isi Kursi" },
               ] as Array<{ id: Tab; label: string }>
             ).map((item) => (
               <button
@@ -513,7 +565,7 @@ export default function OrganizerPage() {
                           organizer yang lolos KYC dan eventnya disetujui admin.{" "}
                           {payout.stage1Cap === null
                             ? "Level ini tanpa batas Tahap 1."
-                            : `Level 0 dibatasi maksimal ${formatIDR(payout.stage1Cap)}.`}{" "}
+                            : `Plafon Level ${payout.level} dibatasi maksimal ${formatIDR(payout.stage1Cap)}.`}{" "}
                           {payoutBreakdown.capped
                             ? `Nilai ${payout.stage1Percent}% penuh ${formatIDR(payoutBreakdown.stage1Raw)} dibatasi batas Tahap 1.`
                             : ""}
@@ -739,34 +791,172 @@ export default function OrganizerPage() {
                           <td className="px-4 py-4 text-sm text-muted">
                             {event.checkInRate > 0 ? `${event.checkInRate}%` : "—"}
                           </td>
-                          <td className="px-6 py-4 text-right">
-                            {event.status === "live" ? (
-                              <Link
-                                href={`/events/${event.slug}`}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-subtle"
-                                aria-label={`Lihat ${event.title}`}
-                              >
-                                <Eye className="h-3.5 w-3.5" />
-                              </Link>
-                            ) : event.status === "review" ? (
-                              <Link
-                                href="/admin"
-                                className="type-action inline-flex items-center gap-1 text-accent underline underline-offset-4"
-                              >
-                                Cek review
-                                <ArrowUpRight className="h-3 w-3" />
-                              </Link>
-                            ) : (
-                              <span className="type-label text-muted">—</span>
-                            )}
-                          </td>
+                          <td className="px-6 py-4 text-right flex items-center justify-end gap-2">
+                              {event.status === "live" ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => deleteEvent(event.id)}
+                                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line text-danger-text transition-colors hover:bg-danger-soft"
+                                    aria-label={`Hapus ${event.title}`}
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                  <Link
+                                    href={`/events/${event.slug}`}
+                                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line text-ink transition-colors hover:bg-subtle"
+                                    aria-label={`Lihat ${event.title}`}
+                                  >
+                                    <Eye className="h-3.5 w-3.5" />
+                                  </Link>
+                                </>
+                              ) : event.status === "review" ? (
+                                <Link
+                                  href="/admin"
+                                  className="type-action inline-flex items-center gap-1 text-accent underline underline-offset-4"
+                                >
+                                  Cek review
+                                  <ArrowUpRight className="h-3 w-3" />
+                                </Link>
+                              ) : (
+                                <span className="type-label text-muted">—</span>
+                              )}
+                            </td>
                         </tr>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-            </>
+                     </tbody>
+                   </table>
+                  </div>
+                </section>
+
+                <section className="mt-8 rounded-[16px] border border-line bg-paper overflow-hidden">
+                  <div className="px-5 py-5 border-b border-line bg-subtle/30">
+                    <h2 className="type-h3 tracking-[-0.02em] text-ink">
+                      Daftar peserta (tiket terjual)
+                    </h2>
+                    <p className="type-label mt-1 text-muted">
+                      Data peserta dari semua acara live milikmu.
+                    </p>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[820px] text-left text-sm tabular-nums">
+                      <thead>
+                        <tr className="border-b border-line type-label uppercase tracking-[0.12em] text-muted">
+                          <th className="px-6 py-3.5">Peserta</th>
+                          <th className="px-4 py-3.5">Event</th>
+                          <th className="px-4 py-3.5">WhatsApp</th>
+                          <th className="px-4 py-3.5">Check-in</th>
+                          <th className="px-6 py-3.5 text-right">Kode</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-line">
+                        {(() => {
+                          const organizerEventIds = new Set(organizerEvents.map(e => e.id));
+                          const organizerTickets = tickets.filter(t => organizerEventIds.has(t.eventId));
+                          
+                          if (organizerTickets.length === 0) {
+                            return (
+                              <tr>
+                                <td colSpan={5} className="px-6 py-10 text-center text-muted">
+                                  Belum ada tiket terjual untuk acara milikmu.
+                                </td>
+                              </tr>
+                            );
+                          }
+
+                          return organizerTickets.map((ticket) => {
+                            const event = events.find(e => e.id === ticket.eventId);
+                            return (
+                              <tr key={ticket.id} className="transition-colors hover:bg-subtle/70">
+                                <td className="px-6 py-4">
+                                  <p className="font-bold text-ink">{ticket.attendeeName}</p>
+                                  <p className="type-label text-muted">{ticket.attendeeEmail}</p>
+                                </td>
+                                <td className="px-4 py-4 text-muted">
+                                  {event?.title || "Event dihapus"}
+                                </td>
+                                <td className="px-4 py-4 text-muted tabular-nums">
+                                  {ticket.attendeePhone || "—"}
+                                </td>
+                                <td className="px-4 py-4">
+                                  {ticket.checkedInAt ? (
+                                    <span className="inline-flex items-center gap-1 text-success-text font-bold">
+                                      <CheckCircle2 className="h-3.5 w-3.5" />
+                                      Sudah
+                                    </span>
+                                  ) : (
+                                    <span className="text-muted italic">Belum</span>
+                                  )}
+                                </td>
+                                <td className="px-6 py-4 text-right font-mono text-xs text-muted">
+                                  {ticket.ticketCode}
+                                </td>
+                              </tr>
+                            );
+                          });
+                        })()}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              </>
+           ) : tab === "agen" ? (
+             <section id="agen" className="scroll-mt-24 pt-6 space-y-6">
+               <div>
+                 <p className="lx-eyebrow text-muted">Agen Isi Kursi</p>
+                 <h2 className="type-h2 mt-2 tracking-[-0.04em] text-ink">
+                   Draf & mandat agen
+                 </h2>
+                 <p className="type-support mt-3 text-muted">
+                   Setujui draf promosi atau kelola mandat agen untuk setiap acara live-mu.
+                 </p>
+               </div>
+
+               <div className="grid gap-6 lg:grid-cols-2">
+                 <section className="rounded-[16px] border border-line bg-paper p-6">
+                   <h3 className="type-h3 text-ink">Kotak persetujuan draf</h3>
+                   <div className="mt-4 space-y-3">
+                     {agentDrafts.length === 0 ? (
+                       <p className="type-support text-muted">Tidak ada draf baru.</p>
+                    ) : (
+                      agentDrafts.map((draft) => (
+                        <div key={draft.id} className="rounded-2xl border border-line bg-subtle/70 p-4">
+                          <p className="type-action text-ink">{draft.eventTitle}</p>
+                          <p className="mt-2 type-body text-muted">{draft.content}</p>
+                          <div className="mt-3 flex items-center justify-between">
+                            <span className="type-support text-muted">{draft.recipientsCount} penerima</span>
+                            <div className="flex gap-2">
+                              {draft.status === "pending" ? (
+                                <>
+                                  <button onClick={() => handleRejectDraft(draft.id)} className="rounded-full bg-danger-soft p-2 text-danger-text"><ThumbsDown size={16} /></button>
+                                  <button onClick={() => handleApproveDraft(draft.id)} className="rounded-full bg-secondary p-2 text-accent"><ThumbsUp size={16} /></button>
+                                </>
+                              ) : (
+                                <span className="type-label uppercase text-muted">{draft.status}</span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </section>
+
+                <section className="rounded-[16px] border border-line bg-paper p-6">
+                  <h3 className="type-h3 text-ink">Mandat acara</h3>
+                  <div className="mt-4 space-y-3">
+                    {liveEvents.map((event) => (
+                      <div key={event.id} className="flex items-center justify-between rounded-2xl border border-line bg-subtle/70 p-4">
+                        <span className="type-action text-ink">{event.title}</span>
+                        <button onClick={() => toggleAgent(event.id)} className={cn("inline-flex items-center gap-2 rounded-full px-3 py-1 type-label", agentStopped[event.id] ? "bg-warning-soft text-warning-text" : "bg-secondary text-accent")}>
+                          {agentStopped[event.id] ? <><PauseCircle size={16} /> Dihentikan</> : <><PlayCircle size={16} /> Aktif</>}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+            </section>
           ) : (
             <section id="paket" className="scroll-mt-24 pt-6">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">

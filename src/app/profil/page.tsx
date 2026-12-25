@@ -1,12 +1,10 @@
 import { ProfileForm } from "@/components/profile-form";
-import { requireRole } from "@/lib/auth";
+import { DemoRoleGuard } from "@/components/demo-role-guard";
 
-export default async function ProfilPage() {
-  const user = await requireRole(["user", "organizer", "admin"]);
+export default function ProfilPage() {
   return (
-    <ProfileForm
-      key={`${user.id}:${user.name}:${user.interests.join("|")}`}
-      initialUser={user}
-    />
+    <DemoRoleGuard allowed={["user", "organizer", "admin"]}>
+      <ProfileForm />
+    </DemoRoleGuard>
   );
 }

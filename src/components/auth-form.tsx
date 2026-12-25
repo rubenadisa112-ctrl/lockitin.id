@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -16,8 +16,10 @@ import {
 } from "lucide-react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { useDemo } from "@/components/demo-provider";
+import { DEMO_MODE, roleHome } from "@/lib/config";
 import { interests as allInterests } from "@/lib/data";
-import type { Interest } from "@/lib/types";
+import type { Interest, Role } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export function AuthForm({
@@ -28,6 +30,7 @@ export function AuthForm({
   reason?: string;
 }) {
   const router = useRouter();
+  const { hydrated, user, login, register, loginAs, resetDemo } = useDemo();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -35,12 +38,17 @@ export function AuthForm({
   const [showPassword, setShowPassword] = useState(false);
   const [selected, setSelected] = useState<Interest[]>([]);
   const [error, setError] = useState(
-    reason === "konfigurasi"
+    !DEMO_MODE && reason === "konfigurasi"
       ? "Konfigurasi Supabase belum tersedia. Hubungi admin agar env diisi terlebih dahulu."
       : "",
   );
   const [info, setInfo] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!hydrated || !user) return;
+    router.replace(next ?? roleHome(user.role));
+  }, [hydrated, next, router, user]);
 
   function switchMode(nextMode: "login" | "register") {
     setMode(nextMode);
@@ -55,6 +63,16 @@ export function AuthForm({
         ? current.filter((item) => item !== interest)
         : [...current, interest],
     );
+  }
+
+  function handleDemo(role: Role) {
+    setError("");
+    const result = loginAs(role);
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    router.replace(next ?? roleHome(result.user.role));
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -79,42 +97,24 @@ export function AuthForm({
 
     setLoading(true);
     try {
-      const response = await fetch(
-        mode === "login" ? "/api/auth/login" : "/api/auth/register",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(
-            mode === "login"
-              ? { email: email.trim(), password }
-              : {
-                  name: name.trim(),
-                  email: email.trim(),
-                  password,
-                  interests: selected,
-                },
-          ),
-        },
-      );
-      const data = (await response.json().catch(() => null)) as
-        | { error?: string; message?: string; pendingConfirmation?: boolean }
-        | null;
+      const result =
+        mode === "login"
+          ? login(email.trim(), password)
+          : register({
+              name: name.trim(),
+              email: email.trim(),
+              password,
+              interests: selected,
+            });
 
-      if (!response.ok) {
-        setError(data?.error ?? "Permintaan gagal. Coba lagi.");
+      if (!result.ok) {
+        setError(result.message);
         return;
       }
 
-      if (data?.pendingConfirmation) {
-        setInfo(data.message ?? "Cek email untuk konfirmasi akun, lalu masuk.");
-        setMode("login");
-        return;
-      }
-
-      router.replace(next ?? "/");
-      router.refresh();
+      router.replace(next ?? roleHome(result.user.role));
     } catch {
-      setError("Tidak dapat terhubung ke server. Coba lagi.");
+      setError("Permintaan gagal. Coba lagi.");
     } finally {
       setLoading(false);
     }
@@ -139,7 +139,7 @@ export function AuthForm({
               </p>
               <div className="type-support mt-8 space-y-3.5 text-ink/80">
                 {[
-                  "Kursi terkunci aman di server, bukan di browser.",
+                  "Simulasi penguncian kursi untuk keperluan demo.",
                   "E-tiket tersimpan di akunmu dan siap di-check-in.",
                   "Organizer mengelola event dari dashboard masing-masing.",
                 ].map((item) => (
@@ -295,6 +295,45 @@ export function AuthForm({
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </form>
+
+              <div className="mt-6 rounded-[12px] border border-dashed border-line bg-subtle p-4">
+                <p className="type-label text-ink">
+                  Mode Demo (Tanpa Database)
+                </p>
+                <p className="type-support mt-1 text-muted">
+                  Login instan tanpa Supabase. Data tersimpan di localStorage browser.
+                </p>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleDemo("user")}
+                    className="type-action h-10 rounded-xl border border-line bg-paper text-ink transition-colors hover:bg-secondary/40"
+                  >
+                    Peserta
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDemo("organizer")}
+                    className="type-action h-10 rounded-xl border border-line bg-paper text-ink transition-colors hover:bg-secondary/40"
+                  >
+                    Organizer
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDemo("admin")}
+                    className="type-action h-10 rounded-xl border border-line bg-paper text-ink transition-colors hover:bg-secondary/40"
+                  >
+                    Admin
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={resetDemo}
+                  className="type-action mt-2 h-9 w-full rounded-xl border border-line bg-paper text-xs text-muted transition-colors hover:bg-subtle hover:text-ink"
+                >
+                  Reset data demo
+                </button>
+              </div>
 
               <p className="type-support mt-4 text-center text-muted">
                 Ingin jadi organizer?{" "}

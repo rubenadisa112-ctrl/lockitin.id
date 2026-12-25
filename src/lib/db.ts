@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
+import { DEMO_MODE } from "@/lib/config";
 import { getSession, type Session } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getSupabaseEnv } from "@/lib/supabase/env";
@@ -167,6 +168,21 @@ export function mapEvent(
 }
 
 export const getAppData = cache(async (): Promise<AppData> => {
+  if (DEMO_MODE) {
+    const fallbackOrganizers = seedOrganizers.map((organizer) => ({
+      ...organizer,
+      highlightCredits: 1,
+      bannerCredits: 0,
+    }));
+    return {
+      session: null,
+      organizers: fallbackOrganizers,
+      events: fallbackEvents,
+      applications: [],
+      activeOrganizerId: fallbackOrganizers[0]?.id ?? "org-dapur-pasar",
+    };
+  }
+
   const session = await getSession().catch(() => null);
   const env = getSupabaseEnv();
 

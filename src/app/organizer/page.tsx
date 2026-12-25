@@ -1,7 +1,10 @@
 import OrganizerPage from "@/components/organizer-dashboard-client";
-import { requireRole } from "@/lib/auth";
+import { DemoRoleGuard } from "@/components/demo-role-guard";
 
-export default async function OrganizerDashboardPage() {
-  await requireRole(["organizer", "admin"]);
-  return <OrganizerPage />;
+export default function OrganizerDashboardPage() {
+  return (
+    <DemoRoleGuard allowed={["organizer"]}>
+      <OrganizerPage />
+    </DemoRoleGuard>
+  );
 }

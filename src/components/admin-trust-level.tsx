@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useDemo } from "@/components/demo-provider";
 import { TRUST_LEVELS } from "@/lib/payouts";
 import type { TrustLevel } from "@/lib/types";
@@ -15,33 +14,17 @@ export function AdminTrustLevel({
   organizerId: string;
   trustLevel: TrustLevel;
 }) {
-  const router = useRouter();
-  const { showToast } = useDemo();
+  const { setTrustLevel, showToast } = useDemo();
   const [value, setValue] = useState<TrustLevel>(trustLevel);
   const [busy, setBusy] = useState(false);
 
   async function update(next: TrustLevel) {
-    const previous = value;
-    setValue(next);
     setBusy(true);
     try {
-      const response = await fetch("/api/admin/organizers", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ organizerId, trustLevel: next }),
-      });
-      const data = (await response.json().catch(() => null)) as
-        | { error?: string; message?: string }
-        | null;
-      if (!response.ok) {
-        setValue(previous);
-        showToast(data?.error ?? "Level kepercayaan gagal diperbarui.");
-        return;
-      }
-      showToast(data?.message ?? "Level kepercayaan diperbarui.");
-      router.refresh();
+      setValue(next);
+      setTrustLevel(organizerId, next);
     } catch {
-      setValue(previous);
+      setValue(trustLevel);
       showToast("Level kepercayaan gagal diperbarui.");
     } finally {
       setBusy(false);

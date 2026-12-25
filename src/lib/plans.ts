@@ -1,18 +1,26 @@
 import type { Interest, Plan, PlanName } from "@/lib/types";
+import {
+  SERVICE_FEE_PER_TICKET,
+  PLAN_COMMISSION_RATES,
+  PLAN_MAX_ACTIVE_EVENTS,
+  PLAN_HIGHLIGHT_QUOTAS,
+  PLAN_BANNER_QUOTAS,
+  PLAN_STAFF_ACCOUNTS,
+} from "@/lib/business-config";
 
 export const planOrder: PlanName[] = ["Gratis", "Pro", "Business"];
 
-export const SERVICE_FEE_PER_TICKET = 1500;
+export { SERVICE_FEE_PER_TICKET };
 
 export const PLANS: Record<PlanName, Plan> = {
   Gratis: {
     name: "Gratis",
     price: 0,
-    rate: 0.03,
+    rate: PLAN_COMMISSION_RATES.Gratis,
     feeMin: 0,
-    maxActive: 3,
-    highlightQuota: 0,
-    bannerQuota: 0,
+    maxActive: PLAN_MAX_ACTIVE_EVENTS.Gratis,
+    highlightQuota: PLAN_HIGHLIGHT_QUOTAS.Gratis,
+    bannerQuota: PLAN_BANNER_QUOTAS.Gratis,
     extraInterest: false,
     queuePriority: 3,
     tagline: "Mulai gratis, bayar saat transaksi berjalan.",
@@ -26,7 +34,7 @@ export const PLANS: Record<PlanName, Plan> = {
     ],
     crm: "Dasar",
     membership: false,
-    staffAccounts: 1,
+    staffAccounts: PLAN_STAFF_ACCOUNTS.Gratis,
     autoReminders: false,
     reportExport: false,
     prioritySupport: false,
@@ -34,17 +42,17 @@ export const PLANS: Record<PlanName, Plan> = {
   Pro: {
     name: "Pro",
     price: 149000,
-    rate: 0.01,
+    rate: PLAN_COMMISSION_RATES.Pro,
     feeMin: 0,
-    maxActive: null,
-    highlightQuota: 1,
-    bannerQuota: 0,
+    maxActive: PLAN_MAX_ACTIVE_EVENTS.Pro,
+    highlightQuota: PLAN_HIGHLIGHT_QUOTAS.Pro,
+    bannerQuota: PLAN_BANNER_QUOTAS.Pro,
     extraInterest: false,
     queuePriority: 2,
     tagline: "Untuk organizer yang rutin bikin acara.",
     features: [
       "Acara aktif tanpa batas",
-      "Komisi 1% per tiket berbayar",
+      "Komisi 2% per tiket berbayar",
       "Pengingat otomatis ke peserta",
       "1 highlight gratis per bulan",
       "CRM penuh dan membership komunitas",
@@ -54,7 +62,7 @@ export const PLANS: Record<PlanName, Plan> = {
     ],
     crm: "Penuh",
     membership: true,
-    staffAccounts: 3,
+    staffAccounts: PLAN_STAFF_ACCOUNTS.Pro,
     autoReminders: true,
     reportExport: false,
     prioritySupport: false,
@@ -62,17 +70,17 @@ export const PLANS: Record<PlanName, Plan> = {
   Business: {
     name: "Business",
     price: 349000,
-    rate: 0,
+    rate: PLAN_COMMISSION_RATES.Business,
     feeMin: 0,
-    maxActive: null,
-    highlightQuota: 2,
-    bannerQuota: 1,
+    maxActive: PLAN_MAX_ACTIVE_EVENTS.Business,
+    highlightQuota: PLAN_HIGHLIGHT_QUOTAS.Business,
+    bannerQuota: PLAN_BANNER_QUOTAS.Business,
     extraInterest: true,
     queuePriority: 1,
-    tagline: "Komisi 0% dan jangkauan audiens maksimal.",
+    tagline: "Komisi 1,5% dan jangkauan audiens maksimal.",
     features: [
       "Acara aktif tanpa batas",
-      "Komisi 0% per tiket berbayar",
+      "Komisi 1,5% per tiket berbayar",
       "Ekspor laporan dan bantuan prioritas",
       "2 highlight + 1 banner gratis per bulan",
       "Target minat tambahan untuk iklan",
@@ -82,7 +90,7 @@ export const PLANS: Record<PlanName, Plan> = {
     ],
     crm: "Penuh + analitik repeat",
     membership: true,
-    staffAccounts: null,
+    staffAccounts: PLAN_STAFF_ACCOUNTS.Business,
     autoReminders: true,
     reportExport: true,
     prioritySupport: true,
@@ -99,7 +107,7 @@ export const PLAN_BENEFITS: Array<{
   },
   {
     label: "Komisi per tiket berbayar",
-    values: { Gratis: "3%", Pro: "1%", Business: "0%" },
+    values: { Gratis: "3%", Pro: "2%", Business: "1,5%" },
   },
   {
     label: "Acara aktif",
@@ -147,10 +155,9 @@ export const PLAN_BENEFITS: Array<{
   },
 ];
 
-export const BOOST = {
-  highlight: 49000,
-  banner: 99000,
-};
+import { BOOST_PRICES } from "@/lib/business-config";
+
+export const BOOST = BOOST_PRICES;
 
 export const INTEREST_AUDIENCE: Record<Interest, number> = {
   Olahraga: 1840,
@@ -169,25 +176,27 @@ export function formatPlanRate(rate: number) {
   return `${String(percent).replace(".", ",")}%`;
 }
 
+import {
+  calculateOrganizerCommission,
+  calculateOrganizerNet,
+  calculateServiceFee,
+  calculateBuyerTotal,
+} from "@/lib/business-config";
+
 export function getPlanFee(price: number, plan: PlanName) {
-  if (price <= 0) return 0;
-  const selected = PLANS[plan];
-  if (selected.rate <= 0) return 0;
-  return Math.max(Math.round(price * selected.rate), selected.feeMin);
+  return calculateOrganizerCommission(price, plan);
 }
 
 export function getOrganizerNet(price: number, plan: PlanName) {
-  return Math.max(price - getPlanFee(price, plan), 0);
+  return calculateOrganizerNet(price, plan);
 }
 
 export function getServiceFee(price: number, quantity = 1) {
-  if (price <= 0) return 0;
-  return SERVICE_FEE_PER_TICKET * Math.max(Math.trunc(quantity), 0);
+  return calculateServiceFee(price, quantity);
 }
 
 export function getBuyerTotal(price: number, quantity = 1) {
-  if (price <= 0) return 0;
-  return price * Math.max(Math.trunc(quantity), 0) + getServiceFee(price, quantity);
+  return calculateBuyerTotal(price, quantity);
 }
 
 export function getPlanQuota(plan: PlanName) {

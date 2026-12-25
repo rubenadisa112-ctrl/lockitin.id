@@ -34,7 +34,7 @@ export default function SyaratPage() {
         {
           title: "Tiket, harga, dan biaya layanan pembeli",
           body: [
-            "Harga tiket ditetapkan oleh organizer. Pembeli membayar harga tiket ditambah biaya layanan flat Rp1.500 per tiket berbayar. Biaya layanan tidak dikenakan pada event gratis, tiket yang direfund karena pembatalan organizer, atau pembayaran yang gagal karena kursi sudah terisi.",
+            "Harga tiket ditetapkan oleh organizer. Pembeli membayar harga tiket ditambah biaya layanan flat Rp2.000 per tiket berbayar. Biaya layanan tidak dikenakan pada event gratis, tiket yang direfund karena pembatalan organizer, atau pembayaran yang gagal karena kursi sudah terisi.",
             "Rincian harga tiket, jumlah tiket, biaya layanan, dan total bayar selalu ditampilkan sebelum pembayaran dikonfirmasi. Kursi dikunci selama 5 menit (seat lock) dan otomatis dilepas bila pembayaran tidak diselesaikan.",
             "Satu kursi hanya dapat dimiliki satu peserta (zero double-book). E-tiket diterbitkan setelah pembayaran terkonfirmasi dan wajib ditunjukkan saat check-in.",
           ],
@@ -63,22 +63,22 @@ export default function SyaratPage() {
             "Dana penjualan tiket ditahan platform hingga jadwal pencairan. Dana bersih adalah penjualan harga tiket dikurangi komisi dan refund. Jadwalnya sama untuk semua event berbayar:",
             "Tahap 1 (H-2): persentase sesuai level kepercayaan dari dana bersih yang sudah terkumpul, untuk organizer yang lolos KYC dan eventnya disetujui admin.",
             "Tahap 2 (H+2): seluruh sisa dana bersih, setelah check-in QR tercatat dan tidak ada sengketa terbuka.",
-            "Khusus Level 0, Tahap 1 dibatasi maksimal Rp5.000.000. Sisanya cair di Tahap 2.",
+            "Setiap level memiliki plafon Tahap 1 per acara (Level 0 maks. Rp2.000.000, Level 1 Rp3.000.000, Level 2 Rp5.000.000, Level 3 Rp7.500.000). Sisanya cair di Tahap 2.",
             "Jika ada sengketa atau check-in tidak tercatat, dana yang belum cair ditahan sampai ditinjau admin.",
             "Level kepercayaan:",
           ],
           table: {
-            headers: ["Level", "Syarat", "Tahap 1 (H-2)", "Batas Tahap 1"],
+            headers: ["Level", "Syarat", "Tahap 1 (H-2)", "Plafon per acara"],
             rows: [
-              ["0 (Baru)", "KYC lolos", "30%", "Rp5.000.000"],
-              ["1 (Terbukti)", "Minimal 1 event selesai tanpa sengketa", "40%", "Tanpa batas"],
+              ["0 (Baru)", "KYC lolos", "20%", "Rp2.000.000"],
+              ["1 (Terbukti)", "Minimal 1 event selesai tanpa sengketa", "40%", "Rp3.000.000"],
               [
                 "2 (Tepercaya)",
                 "Minimal 3 event, check-in minimal 70%, rating baik",
                 "50%",
-                "Tanpa batas",
+                "Rp5.000.000",
               ],
-              ["3 (Mitra)", "Minimal 10 event tanpa sengketa", "60%", "Tanpa batas"],
+              ["3 (Mitra)", "Minimal 10 event tanpa sengketa", "60%", "Rp7.500.000"],
             ],
           },
           afterTable: [

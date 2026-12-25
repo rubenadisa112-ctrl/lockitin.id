@@ -2,7 +2,6 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   Check,
   CheckCircle2,
@@ -16,17 +15,18 @@ import { useDemo } from "@/components/demo-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { interests as allInterests } from "@/lib/data";
-import type { AuthUser, Interest } from "@/lib/types";
+import type { Interest } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export function ProfileForm({ initialUser }: { initialUser: AuthUser }) {
-  const router = useRouter();
-  const { logout } = useDemo();
-  const [name, setName] = useState(initialUser.name);
-  const [selected, setSelected] = useState<Interest[]>(initialUser.interests);
+export function ProfileForm() {
+  const { user, saveProfile, logout } = useDemo();
+  const [name, setName] = useState(user?.name ?? "");
+  const [selected, setSelected] = useState<Interest[]>(user?.interests ?? []);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
+
+  if (!user) return null;
 
   function toggleInterest(interest: Interest) {
     setError("");
@@ -54,31 +54,21 @@ export function ProfileForm({ initialUser }: { initialUser: AuthUser }) {
 
     setSaving(true);
     try {
-      const response = await fetch("/api/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), interests: selected }),
-      });
-      const data = (await response.json().catch(() => null)) as
-        | { error?: string }
-        | null;
-      if (!response.ok) {
-        setError(data?.error ?? "Profil gagal disimpan.");
+      const result = saveProfile({ name: name.trim(), interests: selected });
+      if (!result.ok) {
+        setError(result.message);
         return;
       }
-      setMessage("Profil dan minatmu tersimpan.");
-      router.refresh();
-    } catch {
-      setError("Tidak dapat terhubung ke server.");
+      setMessage(result.message);
     } finally {
       setSaving(false);
     }
   }
 
   const roleLabel =
-    initialUser.role === "admin"
+    user.role === "admin"
       ? "Admin"
-      : initialUser.role === "organizer"
+      : user.role === "organizer"
         ? "Organizer"
         : "Peserta";
 
@@ -93,13 +83,13 @@ export function ProfileForm({ initialUser }: { initialUser: AuthUser }) {
                 Profil akun
               </p>
               <h1 className="type-h1 mt-3 tracking-[-0.04em] text-ink">
-                Halo, {initialUser.name}.
+                Halo, {user.name}.
               </h1>
               <div className="type-label mt-3 flex flex-wrap items-center gap-2 text-muted">
                 <span className="type-label rounded-full bg-primary px-3 py-1.5 uppercase tracking-[0.12em] text-on-primary">
                   {roleLabel}
                 </span>
-                <span>{initialUser.email}</span>
+                <span>{user.email}</span>
               </div>
             </div>
             <button
@@ -209,7 +199,7 @@ export function ProfileForm({ initialUser }: { initialUser: AuthUser }) {
                     <Ticket className="h-4 w-4 text-muted" />
                     Tiket saya
                   </Link>
-                  {initialUser.role === "user" ? (
+                  {user.role === "user" ? (
                     <Link
                       href="/organizer/daftar"
                       className="type-action flex h-11 items-center gap-2 rounded-full bg-secondary px-4 text-ink transition-colors hover:bg-secondary-hover"
@@ -219,11 +209,11 @@ export function ProfileForm({ initialUser }: { initialUser: AuthUser }) {
                     </Link>
                   ) : (
                     <Link
-                      href={initialUser.role === "admin" ? "/admin" : "/organizer"}
+                      href={user.role === "admin" ? "/admin" : "/organizer"}
                       className="type-action flex h-11 items-center gap-2 rounded-full bg-secondary px-4 text-ink transition-colors hover:bg-secondary-hover"
                     >
                       <UserRound className="h-4 w-4" />
-                      {initialUser.role === "admin" ? "Buka admin review" : "Buka dashboard organizer"}
+                      {user.role === "admin" ? "Buka admin review" : "Buka dashboard organizer"}
                     </Link>
                   )}
                 </div>

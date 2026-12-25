@@ -1,7 +1,10 @@
 import NewEventPage from "@/components/organizer-new-event-client";
-import { requireRole } from "@/lib/auth";
+import { DemoRoleGuard } from "@/components/demo-role-guard";
 
-export default async function NewEventRoutePage() {
-  await requireRole(["organizer", "admin"]);
-  return <NewEventPage />;
+export default function NewEventRoutePage() {
+  return (
+    <DemoRoleGuard allowed={["organizer"]}>
+      <NewEventPage />
+    </DemoRoleGuard>
+  );
 }

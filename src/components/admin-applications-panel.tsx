@@ -1,13 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { CheckCircle2, Clock3, ShieldCheck, XCircle } from "lucide-react";
 import { useDemo } from "@/components/demo-provider";
 
 export function AdminApplicationsPanel() {
-  const router = useRouter();
-  const { applications, organizers, showToast } = useDemo();
+  const {
+    applications,
+    organizers,
+    showToast,
+    decideApplication,
+    verifyOrganizer,
+  } = useDemo();
   const [busyId, setBusyId] = useState<string | null>(null);
   const pendingApplications = applications.filter((item) => item.status === "pending");
   const pendingKyc = organizers.filter(
@@ -16,49 +20,20 @@ export function AdminApplicationsPanel() {
 
   if (pendingApplications.length === 0 && pendingKyc.length === 0) return null;
 
-  async function decideApplication(applicationId: string, approve: boolean) {
+  async function decideApplicationClick(applicationId: string, approve: boolean) {
     setBusyId(applicationId);
     try {
-      const response = await fetch("/api/admin/applications", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ applicationId, approve }),
-      });
-      const data = (await response.json().catch(() => null)) as
-        | { error?: string }
-        | null;
-      if (!response.ok) {
-        showToast(data?.error ?? "Pengajuan gagal diproses.");
-        return;
-      }
-      showToast(approve ? "Pengajuan organizer disetujui." : "Pengajuan organizer ditolak.");
-      router.refresh();
-    } catch {
-      showToast("Pengajuan gagal diproses.");
+      const result = decideApplication(applicationId, approve);
+      if (!result.ok) showToast(result.message);
     } finally {
       setBusyId(null);
     }
   }
 
-  async function verifyOrganizer(organizerId: string) {
+  async function verifyOrganizerClick(organizerId: string) {
     setBusyId(organizerId);
     try {
-      const response = await fetch("/api/admin/organizers", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ organizerId, status: "verified" }),
-      });
-      const data = (await response.json().catch(() => null)) as
-        | { error?: string }
-        | null;
-      if (!response.ok) {
-        showToast(data?.error ?? "KYC gagal diverifikasi.");
-        return;
-      }
-      showToast("KYC organizer diverifikasi.");
-      router.refresh();
-    } catch {
-      showToast("KYC gagal diverifikasi.");
+      verifyOrganizer(organizerId);
     } finally {
       setBusyId(null);
     }
@@ -106,7 +81,7 @@ export function AdminApplicationsPanel() {
                 <button
                   type="button"
                   disabled={busyId === application.id}
-                  onClick={() => decideApplication(application.id, true)}
+                  onClick={() => decideApplicationClick(application.id, true)}
                   className="type-action inline-flex h-9 items-center gap-1.5 rounded-full bg-primary px-4 text-on-primary transition-colors hover:bg-primary-hover disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
@@ -115,7 +90,7 @@ export function AdminApplicationsPanel() {
                 <button
                   type="button"
                   disabled={busyId === application.id}
-                  onClick={() => decideApplication(application.id, false)}
+                  onClick={() => decideApplicationClick(application.id, false)}
                   className="type-action inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-paper px-4 text-danger-text transition-colors hover:bg-danger-soft disabled:opacity-50"
                 >
                   <XCircle className="h-3.5 w-3.5" />
@@ -145,7 +120,7 @@ export function AdminApplicationsPanel() {
                 <button
                   type="button"
                   disabled={busyId === organizer.id}
-                  onClick={() => verifyOrganizer(organizer.id)}
+                  onClick={() => verifyOrganizerClick(organizer.id)}
                   className="type-action inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-secondary px-3.5 text-accent transition-colors hover:bg-primary-soft disabled:opacity-50"
                 >
                   <ShieldCheck className="h-3.5 w-3.5" />

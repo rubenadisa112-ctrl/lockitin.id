@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth-form";
+import { DEMO_MODE } from "@/lib/config";
 import { getSession, sanitizeNextPath } from "@/lib/auth";
 
 type MasukProps = {
@@ -19,8 +20,10 @@ function roleHome(role: string) {
 export default async function MasukPage({ searchParams }: MasukProps) {
   const params = await searchParams;
   const next = sanitizeNextPath(firstParam(params.next));
-  const session = await getSession();
-  if (session) redirect(next ?? roleHome(session.user.role));
+  if (!DEMO_MODE) {
+    const session = await getSession();
+    if (session) redirect(next ?? roleHome(session.user.role));
+  }
 
   return <AuthForm next={next} reason={firstParam(params.alasan)} />;
 }

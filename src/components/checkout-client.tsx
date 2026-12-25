@@ -56,7 +56,7 @@ type TicketData = {
 };
 
 export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
-  const { user, openAuth } = useDemo();
+  const { user, openAuth, createSeatLock, releaseSeatLock, confirmSeatLock } = useDemo();
   const quantity = initialQty;
   const subtotal = event.price * quantity;
   const total = getBuyerTotal(event.price, quantity);
@@ -87,76 +87,36 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
   }, [event.slug, loggedIn, openAuth, quantity]);
 
   useEffect(() => {
-    let active = true;
+    if (!loggedIn) return;
     let createdId: string | null = null;
 
-    async function createLock() {
-      if (!loggedIn) return;
-      try {
-        const response = await fetch("/api/seat-locks", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ eventId: event.id, quantity }),
-        });
-
-        if (!active) {
-          const data = (await response.json().catch(() => null)) as { id?: string } | null;
-          if (data?.id) {
-            void fetch(`/api/seat-locks?id=${data.id}`, {
-              method: "DELETE",
-              keepalive: true,
-            }).catch(() => {});
-          }
-          return;
-        }
-
-        if (!response.ok) {
-          const data = (await response.json().catch(() => null)) as
-            | { error?: string; remaining?: number }
-            | null;
-          if (data?.error === "Event tidak ditemukan.") {
-            setLockId(null);
-            setRemainingSeats(Math.max(getRemaining(event) - quantity, 0));
-            secondsLeftRef.current = 300;
-            setSecondsLeft(300);
-            return;
-          }
-          setError(data?.error ?? "Kursi tidak tersedia.");
-          setPhase("expired");
-          return;
-        }
-
-        const data = (await response.json()) as {
-          id: string;
-          expiresAt: string;
-          remaining: number;
-        };
-        createdId = data.id;
-        const nextSeconds = Math.max(
-          0,
-          Math.ceil((new Date(data.expiresAt).getTime() - Date.now()) / 1000),
-        );
-        setLockId(data.id);
-        setRemainingSeats(data.remaining);
-        secondsLeftRef.current = nextSeconds;
-        setSecondsLeft(nextSeconds);
-      } catch {
+    function acquireLock() {
+      const result = createSeatLock(event.id, quantity);
+      if (!result.ok) {
         setLockId(null);
+        setError(result.error);
+        setPhase("expired");
+        return;
       }
+
+      const nextSeconds = Math.max(
+        0,
+        Math.ceil((new Date(result.expiresAt).getTime() - Date.now()) / 1000),
+      );
+      createdId = result.id;
+      setLockId(result.id);
+      setRemainingSeats(result.remaining);
+      secondsLeftRef.current = nextSeconds;
+      setSecondsLeft(nextSeconds);
     }
 
-    void createLock();
+    acquireLock();
 
     return () => {
-      active = false;
-      if (createdId) {
-        void fetch(`/api/seat-locks?id=${createdId}`, {
-          method: "DELETE",
-          keepalive: true,
-        }).catch(() => {});
-      }
+      if (createdId) releaseSeatLock(createdId);
     };
-  }, [event, loggedIn, quantity]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [event.id, loggedIn, quantity]);
 
   useEffect(() => {
     if (phase === "success" || phase === "expired" || !loggedIn) return;
@@ -193,43 +153,26 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
         return;
       }
 
-      const response = await fetch("/api/seat-locks/confirm", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          lockId,
-          attendeeName: form.name.trim(),
-          attendeeEmail: form.email.trim(),
-          attendeePhone: form.whatsapp.trim(),
-        }),
+      const result = confirmSeatLock(lockId, {
+        attendeeName: form.name.trim(),
+        attendeeEmail: form.email.trim(),
+        attendeePhone: form.whatsapp.trim(),
       });
-      const data = (await response.json().catch(() => null)) as
-        | {
-            orderId?: string;
-            tickets?: Array<{ id: string; ticketCode: string }>;
-            error?: string;
-          }
-        | null;
 
-      if (!response.ok) {
-        setError(data?.error ?? "Pembayaran gagal dikonfirmasi.");
-        if (response.status === 409) setPhase("expired");
-        return;
-      }
-
-      if (!data?.orderId || !data.tickets?.length) {
-        setError("E-tiket belum terbentuk. Muat ulang halaman lalu coba lagi.");
+      if (!result.ok) {
+        setError(result.error);
+        if (result.status === 409) setPhase("expired");
         return;
       }
 
       setTicket({
-        orderId: data.orderId,
-        tickets: data.tickets,
+        orderId: result.orderId,
+        tickets: result.tickets,
       });
       setPhase("success");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
-      setError("Tidak dapat terhubung ke server. Status pembayaran belum berubah.");
+      setError("Konfirmasi pembayaran gagal. Coba lagi.");
     } finally {
       setIsConfirming(false);
     }
@@ -522,8 +465,11 @@ export function CheckoutClient({ event, initialQty }: CheckoutClientProps) {
                         <p className="lx-eyebrow text-muted">
                           Langkah 2 dari 3
                         </p>
-                        <h1 className="type-h1 mt-3 tracking-[-0.035em] text-ink">
+                        <h1 className="type-h1 mt-3 flex items-center gap-3 tracking-[-0.035em] text-ink">
                           {isFree ? "Konfirmasi reservasi" : "Scan QRIS untuk bayar"}
+                          <span className="rounded-full bg-subtle px-3 py-1 type-label text-muted">
+                            Simulasi
+                          </span>
                         </h1>
                         <p className="type-support mt-3 max-w-[460px] text-muted">
                           {isFree

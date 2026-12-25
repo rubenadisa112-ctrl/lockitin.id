@@ -13,6 +13,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useDemo } from "@/components/demo-provider";
+import { DemoRoleGuard } from "@/components/demo-role-guard";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { formatEventDate, formatEventTime } from "@/lib/utils";
@@ -26,8 +27,16 @@ type CheckInResult = {
   eventVenue: string;
 };
 
-export default function CheckInPage() {
-  const { events, activeOrganizerId } = useDemo();
+export default function CheckInPageRoute() {
+  return (
+    <DemoRoleGuard allowed={["organizer"]}>
+      <CheckInPage />
+    </DemoRoleGuard>
+  );
+}
+
+function CheckInPage() {
+  const { events, activeOrganizerId, checkInTicket } = useDemo();
   const liveEvents = useMemo(
     () =>
       events.filter(
@@ -54,35 +63,25 @@ export default function CheckInPage() {
 
     setLoading(true);
     try {
-      const response = await fetch("/api/check-in", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: value }),
-      });
-      const data = (await response.json().catch(() => null)) as
-        | {
-            error?: string;
-            ticket?: { ticket_code: string; attendee_name: string; checked_in_at: string };
-            event?: { title: string; venue: string; area: string };
-          }
-        | null;
-      if (!response.ok || !data?.ticket || !data.event) {
-        setError(data?.error ?? "Check-in gagal. Coba lagi.");
+      const result = checkInTicket(value);
+      if (!result.ok) {
+        setError(result.error);
         return;
       }
+      const checkedAt = result.ticket.checkedInAt ?? new Date().toISOString();
       setResult({
-        code: data.ticket.ticket_code,
-        name: data.ticket.attendee_name,
+        code: result.ticket.ticketCode,
+        name: result.ticket.attendeeName,
         ticketType: "Tiket reguler",
         time: new Intl.DateTimeFormat("id-ID", {
           hour: "2-digit",
           minute: "2-digit",
-        }).format(new Date(data.ticket.checked_in_at)),
-        eventTitle: data.event.title,
-        eventVenue: `${data.event.venue}, ${data.event.area}`,
+        }).format(new Date(checkedAt)),
+        eventTitle: result.event.title,
+        eventVenue: `${result.event.venue}, ${result.event.area}`,
       });
     } catch {
-      setError("Tidak dapat terhubung ke server.");
+      setError("Check-in gagal. Coba lagi.");
     } finally {
       setLoading(false);
     }

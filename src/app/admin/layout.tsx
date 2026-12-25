@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { requireRole } from "@/lib/auth";
+import { DEMO_MODE } from "@/lib/config";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  await requireRole(["admin"]);
+  if (!DEMO_MODE) await requireRole(["admin"]);
   return children;
 }

@@ -38,7 +38,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8">
         <div className="grid gap-12 lg:grid-cols-[1.2fr_2fr]">
           <div className="max-w-sm">
-            <Logo />
+            <Logo tone="dark" />
             <p className="type-support mt-5 text-muted">
               Ruang ketemu untuk micro-event, komunitas, dan orang-orang baik di Bali. Pilih
               minatmu, amankan kursi, lalu datang bawa rasa penasaran.

@@ -1,11 +1,11 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2, Send, Store } from "lucide-react";
+import { useDemo } from "@/components/demo-provider";
 
 export function OrganizerApplyForm() {
-  const router = useRouter();
+  const { applyOrganizer } = useDemo();
   const [communityName, setCommunityName] = useState("");
   const [handle, setHandle] = useState("");
   const [instagram, setInstagram] = useState("");
@@ -17,23 +17,14 @@ export function OrganizerApplyForm() {
     setError("");
     setLoading(true);
     try {
-      const response = await fetch("/api/organizer/application", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          communityName,
-          handle,
-          instagram,
-        }),
-      });
-      const data = (await response.json().catch(() => null)) as { error?: string } | null;
-      if (!response.ok) {
-        setError(data?.error ?? "Pengajuan gagal dikirim.");
+      const result = applyOrganizer({ communityName, handle, instagram });
+      if (!result.ok) {
+        setError(result.message);
         return;
       }
-      router.refresh();
-    } catch {
-      setError("Tidak dapat terhubung ke server.");
+      setCommunityName("");
+      setHandle("");
+      setInstagram("");
     } finally {
       setLoading(false);
     }

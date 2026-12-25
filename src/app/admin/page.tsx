@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   Check,
   CheckCircle2,
@@ -14,9 +15,11 @@ import {
   Wallet,
   X,
   XCircle,
+  AlertCircle,
 } from "lucide-react";
 import { AdminApplicationsPanel } from "@/components/admin-applications-panel";
 import { AdminTrustLevel } from "@/components/admin-trust-level";
+import { DemoRoleGuard } from "@/components/demo-role-guard";
 import { useDemo } from "@/components/demo-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -49,7 +52,15 @@ const kycStyles: Record<Organizer["kycStatus"], string> = {
 
 type QueueFilter = "all" | ReviewResult;
 
-export default function AdminPage() {
+export default function AdminPageRoute() {
+  return (
+    <DemoRoleGuard allowed={["admin"]}>
+      <AdminPage />
+    </DemoRoleGuard>
+  );
+}
+
+function AdminPage() {
   const {
     events,
     organizers,
@@ -180,6 +191,13 @@ export default function AdminPage() {
                 <Wallet className="h-3.5 w-3.5" />
                 MRR {formatIDR(mrr)}
               </span>
+              <Link
+                href="/admin/escalation"
+                className="type-label inline-flex items-center gap-2 rounded-full border border-line bg-paper px-4 py-2 text-ink transition-colors hover:bg-subtle"
+              >
+                <AlertCircle className="h-3.5 w-3.5" />
+                Escalation queue
+              </Link>
             </div>
           </div>
 

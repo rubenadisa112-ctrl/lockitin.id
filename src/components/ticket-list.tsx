@@ -3,17 +3,25 @@
 import Link from "next/link";
 import { CalendarDays, CheckCircle2, Clock3, MapPin, Ticket as TicketIcon } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
+import { useDemo } from "@/components/demo-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import type { EventItem, TicketRecord } from "@/lib/types";
 import { formatEventDate, formatEventTime } from "@/lib/utils";
 
 type TicketListProps = {
-  tickets: Array<{ ticket: TicketRecord; event: EventItem | null }>;
-  siteUrl: string;
+  siteUrl?: string;
 };
 
-export function TicketList({ tickets, siteUrl }: TicketListProps) {
+export function TicketList({ siteUrl = "https://lockitin.id" }: TicketListProps) {
+  const { tickets, events, user } = useDemo();
+  const eventById = new Map(events.map((event) => [event.id, event]));
+  const myTickets = user
+    ? tickets.filter((ticket) => ticket.userId === user.id)
+    : [];
+  const items = myTickets.map((ticket) => ({
+    ticket,
+    event: eventById.get(ticket.eventId) ?? null,
+  }));
   return (
     <>
       <SiteHeader variant="dashboard" />
@@ -34,11 +42,11 @@ export function TicketList({ tickets, siteUrl }: TicketListProps) {
             </div>
             <span className="type-label inline-flex w-fit items-center gap-2 rounded-full border border-line bg-paper px-4 py-2 tabular-nums text-ink">
               <TicketIcon className="h-4 w-4 text-muted" />
-              {tickets.length} tiket
+              {items.length} tiket
             </span>
           </div>
 
-          {tickets.length === 0 ? (
+          {items.length === 0 ? (
             <div className="mt-9 rounded-[20px] border border-line bg-paper p-8 text-center sm:p-12">
               <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-[12px] border border-line bg-subtle text-ink">
                 <TicketIcon className="h-6 w-6" />
@@ -59,7 +67,7 @@ export function TicketList({ tickets, siteUrl }: TicketListProps) {
             </div>
           ) : (
             <div className="mt-8 grid gap-5">
-              {tickets.map(({ ticket, event }) => (
+              {items.map(({ ticket, event }) => (
                 <article
                   key={ticket.id}
                   className="overflow-hidden rounded-[20px] border border-line bg-paper shadow-[0_1px_2px_rgba(0,0,0,0.04),0_18px_40px_-30px_rgba(0,0,0,0.2)]"

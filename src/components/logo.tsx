@@ -2,31 +2,32 @@ import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-export function Logo({ className }: { className?: string }) {
+export function Logo({
+  className,
+  tone = "light",
+}: {
+  className?: string;
+  /** "light" = logo putih untuk latar gelap, "dark" = logo gelap untuk latar terang */
+  tone?: "light" | "dark";
+}) {
   return (
     <Link
       href="/"
       className={cn(
-        "group inline-flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-cream",
+        "group inline-flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4 focus-visible:ring-offset-cream",
         className,
       )}
       aria-label="lockitin, ke beranda"
     >
       <Image
-        src="/lockitin-logo-light.png"
-        alt=""
-        width={1200}
-        height={265}
-        className="logo-for-light-track h-8 w-auto sm:h-9"
-        sizes="(max-width: 640px) 148px, 166px"
-      />
-      <Image
-        src="/lockitin-logo-dark.png"
-        alt=""
-        width={1200}
-        height={265}
-        className="logo-for-night-track h-8 w-auto sm:h-9"
-        sizes="(max-width: 640px) 148px, 166px"
+        src="/logo-white.png"
+        alt="Lockitin"
+        width={120}
+        height={26}
+        className={cn(
+          "h-7 w-auto object-contain transition-[filter] duration-300",
+          tone === "dark" && "brightness-0",
+        )}
         priority
       />
     </Link>

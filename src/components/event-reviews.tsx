@@ -1,18 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2, MessageSquare, Send, Star } from "lucide-react";
 import { useDemo } from "@/components/demo-provider";
-import type { EventReview, EventReviewSummary } from "@/lib/types";
+import type { EventReviewSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-type ReviewsPayload = {
-  reviews: EventReview[];
-  summary: EventReviewSummary;
-  canReview: boolean;
-  myReview: EventReview | null;
-};
 
 function formatReviewDate(value: string) {
   return new Intl.DateTimeFormat("id-ID", {
@@ -57,55 +50,45 @@ export function EventReviews({
   slug: string;
   initialSummary?: EventReviewSummary;
 }) {
-  const { user, openAuth, showToast } = useDemo();
-  const [reviews, setReviews] = useState<EventReview[]>([]);
-  const [summary, setSummary] = useState<EventReviewSummary>(initialSummary);
-  const [canReview, setCanReview] = useState(false);
-  const [myReview, setMyReview] = useState<EventReview | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [rating, setRating] = useState(0);
+  const { user, openAuth, showToast, events, reviews: allReviews, tickets, submitReview } =
+    useDemo();
+  const event = events.find((item) => item.slug === slug);
+  const eventReviews = event
+    ? allReviews.filter((review) => review.eventId === event.id)
+    : [];
+  const visibleReviews = eventReviews.map((review) => ({
+    ...review,
+    isMine: Boolean(user && review.isMine),
+  }));
+  const myReview =
+    user && event
+      ? eventReviews.find(
+          (review) => review.isMine && review.authorName === user.name,
+        ) ?? null
+      : null;
+  const summary: EventReviewSummary =
+    eventReviews.length > 0
+      ? {
+          average:
+            eventReviews.reduce((sum, review) => sum + review.rating, 0) /
+            eventReviews.length,
+          count: eventReviews.length,
+        }
+      : initialSummary;
+  const hasTicket = Boolean(
+    user &&
+      event &&
+      tickets.some(
+        (ticket) => ticket.userId === user.id && ticket.eventId === event.id,
+      ),
+  );
+  const canReview = Boolean(user && event && hasTicket);
+  const loading = false;
+  const [rating, setRating] = useState(myReview?.rating ?? 0);
   const [hovered, setHovered] = useState(0);
-  const [comment, setComment] = useState("");
+  const [comment, setComment] = useState(myReview?.comment ?? "");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const applyPayload = useCallback((payload: ReviewsPayload) => {
-    setReviews(payload.reviews ?? []);
-    setSummary(payload.summary ?? { average: 0, count: 0 });
-    setCanReview(Boolean(payload.canReview));
-    setMyReview(payload.myReview ?? null);
-    setRating(payload.myReview?.rating ?? 0);
-    setComment(payload.myReview?.comment ?? "");
-  }, []);
-
-  const loadReviews = useCallback(async () => {
-    try {
-      const response = await fetch(`/api/events/${slug}/reviews`, { cache: "no-store" });
-      if (!response.ok) return;
-      const data = (await response.json()) as ReviewsPayload;
-      applyPayload(data);
-    } catch {
-      // Keep the initial summary when the request fails.
-    } finally {
-      setLoading(false);
-    }
-  }, [slug, applyPayload]);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch(`/api/events/${slug}/reviews`, { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data: ReviewsPayload | null) => {
-        if (!cancelled && data) applyPayload(data);
-      })
-      .catch(() => null)
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [slug, applyPayload]);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -116,18 +99,12 @@ export function EventReviews({
     setSubmitting(true);
     setError(null);
     try {
-      const response = await fetch(`/api/events/${slug}/reviews`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rating, comment }),
-      });
-      const data = (await response.json().catch(() => null)) as { error?: string } | null;
-      if (!response.ok) {
-        setError(data?.error ?? "Ulasan gagal dikirim.");
+      const result = submitReview(slug, rating, comment);
+      if (!result.ok) {
+        setError(result.message);
         return;
       }
       showToast(myReview ? "Ulasan diperbarui." : "Terima kasih atas ulasannya.");
-      await loadReviews();
     } catch {
       setError("Ulasan gagal dikirim.");
     } finally {
@@ -164,14 +141,14 @@ export function EventReviews({
           <Loader2 className="h-4 w-4 animate-spin" />
           Memuat ulasan…
         </div>
-      ) : reviews.length === 0 ? (
+      ) : visibleReviews.length === 0 ? (
         <div className="type-support mt-5 flex items-start gap-3 rounded-[10px] border border-dashed border-line bg-subtle p-4 text-muted">
           <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
           Belum ada ulasan untuk event ini. Ulasan pertama datang dari peserta yang sudah check-in.
         </div>
       ) : (
         <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-          {reviews.map((review) => (
+          {visibleReviews.map((review) => (
             <li key={review.id} className="rounded-[10px] border border-line bg-cream p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-2.5">

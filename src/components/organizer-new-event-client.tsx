@@ -226,14 +226,19 @@ export default function NewEventPage() {
                 <CheckCircle2 className="h-8 w-8" />
               </span>
               <p className="mt-6 lx-eyebrow text-success-text">
-                Acara masuk antrean review
+                {submitted.status === "live"
+                  ? "Event berhasil dibuat dan langsung tayang"
+                  : "Acara masuk antrean review"}
               </p>
               <h1 className="type-h1 mt-3 tracking-[-0.04em] text-ink">
-                Validasi otomatis selesai.
+                {submitted.status === "live"
+                  ? "Acara kamu sudah live."
+                  : "Validasi otomatis selesai."}
               </h1>
               <p className="type-support mx-auto mt-4 max-w-[530px] text-muted">
-                Sistem sudah memeriksa KYC, kapasitas, kata-kata penipuan, kelengkapan
-                informasi, dan duplikasi. Admin memakai hasil ini untuk menyetujui acara.
+                {submitted.status === "live"
+                  ? "Di mode demo, acara baru langsung tayang di beranda agar bisa langsung diuji oleh peserta."
+                  : "Sistem sudah memeriksa KYC, kapasitas, kata-kata penipuan, kelengkapan informasi, dan duplikasi."}
               </p>
             </div>
 
@@ -272,7 +277,7 @@ export default function NewEventPage() {
                   {submitted.price === 0 ? "Gratis" : formatIDR(submitted.price)}
                 </span>
                 <span className="rounded-full bg-subtle px-2.5 py-1 text-accent">
-                  Draft review
+                  {submitted.status === "live" ? "Live" : "Draft review"}
                 </span>
               </div>
 
@@ -354,10 +359,10 @@ export default function NewEventPage() {
 
             <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
               <Link
-                href="/admin"
+                href={`/events/${submitted.slug}`}
                 className="type-action inline-flex h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-on-primary transition-all hover:-translate-y-0.5 hover:bg-primary-hover"
               >
-                Buka antrean admin
+                Lihat halaman event
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link

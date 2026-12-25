@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { requireRole } from "@/lib/auth";
+import { DEMO_MODE } from "@/lib/config";
 
 export default async function TiketLayout({ children }: { children: ReactNode }) {
-  await requireRole(["user", "organizer", "admin"]);
+  if (!DEMO_MODE) await requireRole(["user", "organizer", "admin"]);
   return children;
 }

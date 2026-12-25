@@ -20,6 +20,7 @@ import { EventCard } from "@/components/event-card";
 import { EventReviews } from "@/components/event-reviews";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { AgentChatWidget } from "@/components/agent-chat-widget";
 import {
   formatEventDate,
   formatEventTime,
@@ -385,6 +386,7 @@ export function EventDetailClient({ slug }: { slug: string }) {
         </div>
       </main>
       <SiteFooter />
+      <AgentChatWidget slug={slug} />
     </>
   );
 }

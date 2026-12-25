@@ -19,9 +19,9 @@ export default function RefundPage() {
         {
           title: "Ringkasan",
           body: [
-            "Biaya layanan pembeli adalah flat Rp1.500 per tiket berbayar. Event gratis tidak memiliki biaya layanan maupun pembayaran sehingga tidak memerlukan refund.",
+            "Biaya layanan pembeli adalah flat Rp2.000 per tiket berbayar. Event gratis tidak memiliki biaya layanan maupun pembayaran sehingga tidak memerlukan refund.",
             "Refund 100% harga tiket diberikan bila organizer membatalkan acara; biaya layanan tidak dikenakan untuk pembatalan organizer. Refund penuh (harga tiket + biaya layanan) juga diberikan bila acara berubah material tanpa persetujuan peserta atau pembayaran masuk setelah kursi terisi orang lain.",
-            "Pencairan organizer mengikuti jadwal Tahap 1 H-2 dengan persentase sesuai level kepercayaan (Level 0 30%, Level 1 40%, Level 2 50%, Level 3 60%; khusus Level 0 maksimal Rp5.000.000) dan Tahap 2 H+2 untuk sisa dana bersih setelah check-in QR dan tidak ada sengketa terbuka. Jadwal ini sama untuk semua paket langganan.",
+            "Pencairan organizer mengikuti jadwal Tahap 1 H-2 dengan persentase dan plafon sesuai level kepercayaan (Level 0 20% maks. Rp2.000.000, Level 1 40% maks. Rp3.000.000, Level 2 50% maks. Rp5.000.000, Level 3 60% maks. Rp7.500.000) dan Tahap 2 H+2 untuk sisa dana bersih setelah check-in QR dan tidak ada sengketa terbuka. Jadwal ini sama untuk semua paket langganan.",
             "Pada prototipe ini, pembayaran dan refund disimulasikan. Alur dan ketentuan di bawah ini menjelaskan perilaku yang akan diterapkan di produksi.",
           ],
         },
@@ -37,7 +37,7 @@ export default function RefundPage() {
           title: "Pembatalan oleh peserta",
           body: [
             "Kebijakan pembatalan sukarela mengikuti ketentuan yang ditetapkan organizer pada halaman acara. Bila organizer tidak menetapkan ketentuan khusus, berlaku default berikut: pembatalan 7 hari atau lebih sebelum acara mendapat refund 100% harga tiket; 3–6 hari sebelum acara mendapat refund 50% harga tiket; kurang dari 3 hari sebelum acara tidak mendapat refund.",
-            "Untuk pembatalan sukarela oleh peserta, biaya layanan Rp1.500 per tiket tidak dikembalikan karena layanan transaksi telah selesai diproses.",
+            "Untuk pembatalan sukarela oleh peserta, biaya layanan Rp2.000 per tiket tidak dikembalikan karena layanan transaksi telah selesai diproses.",
             "Peserta dapat mengajukan pembatalan melalui halaman Tiket Saya atau menghubungi organizer. Status refund akan tercatat di akun peserta.",
           ],
         },

@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { DEMO_MODE } from "@/lib/config";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import type { Role } from "@/lib/types";
 
@@ -47,6 +48,11 @@ function copyAuthHeaders(target: NextResponse, source: NextResponse) {
 }
 
 export async function proxy(request: NextRequest) {
+  if (DEMO_MODE) {
+    // Mode demo: sesi & guard peran diurus client (localStorage).
+    return NextResponse.next();
+  }
+
   const { pathname, search } = request.nextUrl;
   const rule = matchRule(pathname);
   if (!rule) return NextResponse.next();
